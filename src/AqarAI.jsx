@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { supabase, fromRow, toRow } from "./lib/supabase.js";
 import { Search, MessageSquare, Calculator, ScanLine, TrendingUp, MapPin, Send, Loader2, ArrowUpRight, ArrowDownRight, Sparkles, Upload, X, BarChart3, PlusCircle, ShieldCheck, Check, Trash2, Star, Clock } from "lucide-react";
 
 // ============================================================
@@ -29,7 +30,7 @@ const REGIONS = {
   },
   "المنطقة الشرقية": {
     cities: {
-      "الدمام": ["الشاطئ", "الحمراء", "الفيصلية", "الجلوية", "الفرسان", "ضاحية الملك فهد", "طيبة", "النورس", "الأمانة", "الحمراء", "النزهة", "الروضة", "العدامة", "الزهور", "بدر", "المنار", "الفاخرية"],
+      "الدمام": ["الشاطئ", "الحمراء", "الفيصلية", "الجلوية", "الفرسان", "ضاحية الملك فهد", "طيبة", "النورس", "الأمانة", "النزهة", "الروضة", "العدامة", "الزهور", "بدر", "المنار", "الفاخرية"],
       "الخبر": ["العقربية", "اليرموك", "الراكة", "الحمراء", "العزيزية", "الخزامى", "البحر", "اللؤلؤ", "الجسر", "الكورنيش", "الثقبة", "الروابي", "إشبيليا", "الصواري"],
       "الظهران": ["الدوحة", "هجر", "تهامة", "القشلة", "جامعة الملك فهد"],
       "الجبيل": ["الفناتير", "الدفي", "اللؤلؤ", "الحويلات", "الدانة", "الفيحاء", "البحيرة", "النخيل", "الروضة", "الجلمودة", "مدينة الجبيل الصناعية", "الحمراء"],
@@ -161,28 +162,7 @@ const TIER_STYLE = {
 };
 
 // حالات العقار: "منشور" يظهر للجميع | "معلّق" بانتظار الأدمن | "مرفوض"
-const SEED_PROPERTIES = [
-  { id: 1, region: "المنطقة الشرقية", city: "الخبر", district: "العقربية", type: "شقة", price: 720000, area: 165, age: 4, beds: 3, rentYearly: 52000, img: "🏢", status: "منشور", featured: true, listing: "بيع" },
-  { id: 2, region: "المنطقة الشرقية", city: "الدمام", district: "الشاطئ", type: "فيلا", price: 1850000, area: 420, age: 2, beds: 6, rentYearly: 110000, img: "🏡", status: "منشور", featured: true, listing: "بيع" },
-  { id: 3, region: "المنطقة الشرقية", city: "الخبر", district: "الراكة", type: "شقة", price: 580000, area: 140, age: 7, beds: 2, rentYearly: 44000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-  { id: 4, region: "المنطقة الشرقية", city: "الدمام", district: "الفيصلية", type: "أرض", price: 950000, area: 600, age: 0, beds: 0, rentYearly: 0, img: "🏞️", status: "منشور", featured: false, listing: "بيع" },
-  { id: 5, region: "المنطقة الشرقية", city: "الخبر", district: "اليرموك", type: "فيلا", price: 1450000, area: 350, age: 5, beds: 5, rentYearly: 88000, img: "🏡", status: "منشور", featured: false, listing: "بيع" },
-  { id: 6, region: "المنطقة الشرقية", city: "الدمام", district: "الجلوية", type: "شقة", price: 495000, area: 130, age: 9, beds: 2, rentYearly: 39000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-  { id: 7, region: "المنطقة الشرقية", city: "الخبر", district: "العقربية", type: "شقة", price: 890000, area: 180, age: 1, beds: 3, rentYearly: 60000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-  { id: 8, region: "المنطقة الشرقية", city: "الجبيل", district: "الفناتير", type: "فيلا", price: 1650000, area: 400, age: 3, beds: 5, rentYearly: 95000, img: "🏡", status: "منشور", featured: true, listing: "بيع" },
-  { id: 9, region: "المنطقة الشرقية", city: "الدمام", district: "الفيصلية", type: "شقة", price: 620000, area: 155, age: 3, beds: 3, rentYearly: 47000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-  { id: 10, region: "المنطقة الشرقية", city: "الدمام", district: "الفرسان", type: "فيلا", price: 980000, area: 300, age: 1, beds: 4, rentYearly: 62000, img: "🏡", status: "منشور", featured: false, listing: "بيع" },
-  { id: 11, region: "المنطقة الشرقية", city: "الدمام", district: "ضاحية الملك فهد", type: "شقة", price: 430000, area: 145, age: 2, beds: 3, rentYearly: 34000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-  { id: 12, region: "المنطقة الشرقية", city: "الخبر", district: "الحمراء", type: "فيلا", price: 1720000, area: 380, age: 4, beds: 5, rentYearly: 96000, img: "🏡", status: "منشور", featured: false, listing: "بيع" },
-  // عقارات من مناطق أخرى (تغطية وطنية)
-  { id: 13, region: "الرياض", city: "الرياض", district: "الملقا", type: "فيلا", price: 2650000, area: 450, age: 2, beds: 6, rentYearly: 140000, img: "🏡", status: "منشور", featured: true, listing: "بيع" },
-  { id: 14, region: "الرياض", city: "الرياض", district: "النرجس", type: "شقة", price: 920000, area: 175, age: 1, beds: 3, rentYearly: 58000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-  { id: 15, region: "مكة المكرمة", city: "جدة", district: "الشاطئ", type: "شقة", price: 1150000, area: 190, age: 3, beds: 4, rentYearly: 72000, img: "🏢", status: "منشور", featured: true, listing: "بيع" },
-  { id: 16, region: "مكة المكرمة", city: "جدة", district: "الروضة", type: "فيلا", price: 1980000, area: 400, age: 5, beds: 5, rentYearly: 105000, img: "🏡", status: "منشور", featured: false, listing: "بيع" },
-  { id: 17, region: "المدينة المنورة", city: "المدينة المنورة", district: "قباء", type: "شقة", price: 680000, area: 160, age: 4, beds: 3, rentYearly: 44000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-  { id: 18, region: "القصيم", city: "بريدة", district: "الريان", type: "فيلا", price: 1050000, area: 360, age: 2, beds: 5, rentYearly: 60000, img: "🏡", status: "منشور", featured: false, listing: "بيع" },
-  { id: 19, region: "عسير", city: "أبها", district: "المنسك", type: "شقة", price: 560000, area: 150, age: 6, beds: 3, rentYearly: 36000, img: "🏢", status: "منشور", featured: false, listing: "بيع" },
-];
+// العقارات تُحفظ الآن في قاعدة بيانات Supabase (جدول properties).
 
 // متوسط سعر المتر التقريبي حسب المدينة (للأحياء غير المصنّفة) — استرشادي
 const CITY_AVG_SQM = {
@@ -251,31 +231,67 @@ function Logo({ size = 40 }) {
 
 export default function AqarAI() {
   const [tab, setTab] = useState("advisor");
-  // مصدر الحقيقة الوحيد للعقارات — يتشاركه البحث والإضافة والأدمن
-  const [properties, setProperties] = useState(SEED_PROPERTIES);
-  // مصادقة الأدمن (تجريبية — في الإنتاج تُستبدل بمصادقة خادم آمنة)
+  // مصدر الحقيقة الوحيد للعقارات — قاعدة بيانات Supabase
+  const [properties, setProperties] = useState([]);
+  const [bankAccounts, setBankAccounts] = useState([]);
+  const [loadError, setLoadError] = useState("");
+  // مصادقة الأدمن عبر Supabase Auth + جدول admins
   const [isAdmin, setIsAdmin] = useState(false);
+
+  const loadProperties = useCallback(async () => {
+    // RLS: الزائر يرى المنشور فقط، والأدمن يرى الكل
+    const { data, error } = await supabase.from("properties").select("*").order("created_at", { ascending: false });
+    if (error) { setLoadError("تعذّر تحميل العقارات. حاول تحديث الصفحة."); return; }
+    setLoadError("");
+    setProperties(data.map(fromRow));
+  }, []);
+
+  const checkAdmin = useCallback(async (session) => {
+    if (!session) { setIsAdmin(false); return; }
+    const { data } = await supabase.from("admins").select("user_id").eq("user_id", session.user.id).maybeSingle();
+    setIsAdmin(!!data);
+  }, []);
+
+  useEffect(() => {
+    supabase.from("bank_accounts").select("bank, holder, iban").eq("active", true).order("sort")
+      .then(({ data }) => setBankAccounts(data || []));
+    supabase.auth.getSession().then(({ data }) => checkAdmin(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => { checkAdmin(session); });
+    return () => sub.subscription.unsubscribe();
+  }, [checkAdmin]);
+
+  // إعادة التحميل عند تغيّر صلاحية الأدمن (ليرى الإعلانات المعلّقة)
+  useEffect(() => { loadProperties(); }, [isAdmin, loadProperties]);
 
   const published = properties.filter((p) => p.status === "منشور");
   const pendingCount = properties.filter((p) => p.status === "معلّق").length;
 
   // إضافة عقار جديد (يدخل معلّقًا بانتظار الأدمن)
-  function addProperty(prop) {
-    const id = Math.max(0, ...properties.map((p) => p.id)) + 1;
-    setProperties((prev) => [{ ...prop, id, status: "معلّق", featured: false }, ...prev]);
+  async function addProperty(prop) {
+    const { error } = await supabase.from("properties").insert(toRow({ ...prop, status: "معلّق", featured: false }));
+    if (error) throw error;
+    if (isAdmin) loadProperties();
+  }
+  async function updateProperty(id, patch) {
+    const { error } = await supabase.from("properties").update(patch).eq("id", id);
+    if (error) { alertError(); return; }
+    setProperties((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   }
   // تغيير حالة عقار (موافقة/رفض)
-  function setStatus(id, status) {
-    setProperties((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
-  }
+  function setStatus(id, status) { updateProperty(id, { status }); }
   // تبديل التمييز
   function toggleFeatured(id) {
-    setProperties((prev) => prev.map((p) => (p.id === id ? { ...p, featured: !p.featured } : p)));
+    const p = properties.find((x) => x.id === id);
+    if (p) updateProperty(id, { featured: !p.featured });
   }
   // حذف عقار
-  function removeProperty(id) {
+  async function removeProperty(id) {
+    const { error } = await supabase.from("properties").delete().eq("id", id);
+    if (error) { alertError(); return; }
     setProperties((prev) => prev.filter((p) => p.id !== id));
   }
+  function alertError() { setLoadError("تعذّر حفظ التعديل. تأكد من تسجيل الدخول وحاول مجددًا."); }
+  async function logout() { await supabase.auth.signOut(); setIsAdmin(false); }
 
   return (
     <div dir="rtl" style={styles.app}>
@@ -315,19 +331,20 @@ export default function AqarAI() {
       </nav>
 
       <main style={styles.main}>
+        {loadError && <div style={{ ...styles.loginError, textAlign: "center", padding: 10 }}>{loadError}</div>}
         {tab === "advisor" && <Advisor properties={published} />}
         {tab === "search" && <SearchTab properties={published} />}
         {tab === "valuation" && <Valuation />}
         {tab === "calc" && <RentCalculator />}
         {tab === "vision" && <VisionTab />}
-        {tab === "add" && <AddProperty onAdd={addProperty} onDone={() => setTab("search")} />}
+        {tab === "add" && <AddProperty onAdd={addProperty} bankAccounts={bankAccounts} onDone={() => setTab("search")} />}
         {tab === "admin" && (
           isAdmin ? (
             <AdminPanel properties={properties} setStatus={setStatus}
               toggleFeatured={toggleFeatured} removeProperty={removeProperty}
-              onLogout={() => setIsAdmin(false)} />
+              onLogout={logout} />
           ) : (
-            <AdminLogin onLogin={() => setIsAdmin(true)} />
+            <AdminLogin />
           )
         )}
       </main>
@@ -825,14 +842,9 @@ const PAY_METHODS = [
   { id: "فيزا/ماستر", label: "فيزا / ماستركارد", icon: "💳" },
 ];
 
-// الحسابات البنكية لاستلام العمولة — مؤسسة جادي الخليج العالمية القابضة
-const BANK_ACCOUNTS = [
-  { bank: "البنك العربي الوطني (ANB)", holder: "مؤسسة جادي الخليج العالمية القابضة", iban: "SA4030400108095692280015" },
-  { bank: "بنك البلاد (Bank Albilad)", holder: "مؤسسة جادي الخليج العالمية القابضة", iban: "SA5615000866127745150003" },
-  { bank: "مصرف الإنماء (Alinma Bank)", holder: "مؤسسة جادي الخليج العالمية القابضة", iban: "SA8005000068203308396001" },
-];
+// الحسابات البنكية لاستلام العمولة تُقرأ من جدول bank_accounts في Supabase
 
-function AddProperty({ onAdd, onDone }) {
+function AddProperty({ onAdd, onDone, bankAccounts = [] }) {
   const [region, setRegion] = useState("");
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
@@ -852,6 +864,8 @@ function AddProperty({ onAdd, onDone }) {
   const [agreed, setAgreed] = useState(false);
   const [payMethod, setPayMethod] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const cityOptions = region ? citiesOf(region) : [];
   const districtOptions = (region && city) ? districtsOf(region, city) : [];
@@ -883,9 +897,11 @@ function AddProperty({ onAdd, onDone }) {
     }
   }
 
-  function submit() {
-    if (!valid) return;
-    onAdd({
+  async function submit() {
+    if (!valid || sending) return;
+    setSending(true); setSendError("");
+    try {
+    await onAdd({
       region, city, district: finalDistrict, type, listing,
       price: +price, area: +area,
       age: age ? +age : 0, beds: beds ? +beds : 0, baths: baths ? +baths : 0,
@@ -895,6 +911,11 @@ function AddProperty({ onAdd, onDone }) {
       img: TYPE_EMOJI[type] || "🏢",
     });
     setSubmitted(true);
+    } catch {
+      setSendError("تعذّر إرسال الإعلان الآن. تحقق من الاتصال وحاول مجددًا.");
+    } finally {
+      setSending(false);
+    }
   }
 
   if (submitted) {
@@ -1048,14 +1069,15 @@ function AddProperty({ onAdd, onDone }) {
         {payMethod === "تحويل بنكي" && (
           <div style={styles.banksWrap}>
             <div style={styles.banksTitle}>حسابات استلام العمولة — مؤسسة جادي الخليج العالمية القابضة</div>
-            {BANK_ACCOUNTS.map((b) => <BankCard key={b.iban} acc={b} />)}
+            {bankAccounts.map((b) => <BankCard key={b.iban} acc={b} />)}
             <div style={styles.banksNote}>تُحوّل العمولة على أحد الحسابات أعلاه بعد إتمام البيع، مع إرسال صورة الإيصال للإدارة.</div>
           </div>
         )}
 
-        <button style={{ ...styles.primaryBtn, opacity: valid ? 1 : 0.5, cursor: valid ? "pointer" : "not-allowed" }} onClick={submit} disabled={!valid}>
-          <PlusCircle size={17} /> أرسل الإعلان للمراجعة
+        <button style={{ ...styles.primaryBtn, opacity: valid ? 1 : 0.5, cursor: valid ? "pointer" : "not-allowed" }} onClick={submit} disabled={!valid || sending}>
+          {sending ? <Loader2 size={17} className="spin" /> : <PlusCircle size={17} />} أرسل الإعلان للمراجعة
         </button>
+        {sendError && <div style={styles.validHint}>{sendError}</div>}
         {!agreed && (price || area) && (
           <div style={styles.validHint}>يلزم الموافقة على إقرار العمولة قبل الإرسال.</div>
         )}
@@ -1098,15 +1120,21 @@ function BankCard({ acc }) {
 // ============================================================
 // 7) بوابة دخول الأدمن
 // ============================================================
-function AdminLogin({ onLogin }) {
+function AdminLogin() {
+  const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
-  const [error, setError] = useState(false);
-  // كلمة المرور التجريبية — في الإنتاج تُستبدل بمصادقة خادم آمنة
-  const ADMIN_PASS = "admin1234";
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function tryLogin() {
-    if (pass === ADMIN_PASS) { onLogin(); }
-    else { setError(true); }
+  // تسجيل دخول حقيقي عبر Supabase Auth — الصلاحية تُمنح فقط لمن في جدول admins
+  async function tryLogin() {
+    if (busy) return;
+    setBusy(true); setError("");
+    const { data, error: authErr } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pass });
+    if (authErr) { setError("البريد أو كلمة المرور غير صحيحة"); setBusy(false); return; }
+    const { data: adm } = await supabase.from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+    if (!adm) { await supabase.auth.signOut(); setError("هذا الحساب ليس له صلاحية الإدارة"); }
+    setBusy(false);
   }
 
   return (
@@ -1116,17 +1144,25 @@ function AdminLogin({ onLogin }) {
         <h3 style={styles.loginTitle}>دخول لوحة الإدارة</h3>
         <p style={styles.loginSub}>هذه المنطقة مخصّصة لإدارة عقار AI فقط.</p>
         <input
+          type="email"
+          value={email}
+          onChange={(e) => { setEmail(e.target.value); setError(""); }}
+          placeholder="البريد الإلكتروني"
+          style={{ ...styles.numInput, textAlign: "center", marginBottom: 8 }}
+          dir="ltr"
+          autoComplete="username"
+        />
+        <input
           type="password"
           value={pass}
-          onChange={(e) => { setPass(e.target.value); setError(false); }}
+          onChange={(e) => { setPass(e.target.value); setError(""); }}
           onKeyDown={(e) => e.key === "Enter" && tryLogin()}
           placeholder="كلمة المرور"
           style={{ ...styles.numInput, textAlign: "center", marginBottom: 6 }}
           dir="ltr"
         />
-        {error && <div style={styles.loginError}>كلمة المرور غير صحيحة</div>}
-        <button style={{ ...styles.primaryBtn, marginTop: 10 }} onClick={tryLogin}>دخول</button>
-        <div style={styles.loginHint}>للتجربة: admin1234</div>
+        {error && <div style={styles.loginError}>{error}</div>}
+        <button style={{ ...styles.primaryBtn, marginTop: 10 }} onClick={tryLogin} disabled={busy}>{busy ? "جارٍ الدخول…" : "دخول"}</button>
       </div>
     </div>
   );
