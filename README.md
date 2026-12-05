@@ -21,8 +21,9 @@ npm run dev
 - `supabase/seed.sql` — العقارات التجريبية والحسابات البنكية. **احذف العقارات التجريبية قبل الإطلاق.**
 
 ## إضافة مشرف
-1. Supabase ← Authentication ← Add user (بريد وكلمة مرور).
-2. في SQL Editor:
+1. أضف البريد إلى قائمة المشرفين (SQL Editor):
 ```sql
-insert into public.admins (user_id) select id from auth.users where email = 'البريد@example.com';
+insert into private.admin_emails values ('البريد@example.com');
 ```
+2. Supabase ← Authentication ← Users ← Add user (نفس البريد + كلمة مرور، مع Auto Confirm).
+   يُمنح الحساب صلاحية الإدارة تلقائيًا.
