@@ -219,21 +219,38 @@ function Logo({ size = 40 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار عقار AI">
       <defs>
-        <linearGradient id="aqarBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#14594d" />
-          <stop offset="1" stopColor="#0b3a33" />
+        <linearGradient id="aqarBg" x1="10" y1="4" x2="70" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#1a6b5c" />
+          <stop offset="1" stopColor="#0a332d" />
         </linearGradient>
-        <linearGradient id="aqarGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ecd08f" />
-          <stop offset="1" stopColor="#c69a45" />
+        <linearGradient id="aqarGold" x1="20" y1="14" x2="60" y2="66" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#f6e2b0" />
+          <stop offset=".5" stopColor="#d8ad5a" />
+          <stop offset="1" stopColor="#b3853a" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="76" height="76" rx="20" fill="url(#aqarBg)" />
-      <path d="M17 41 L40 20 L63 41" stroke="url(#aqarGold)" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M25 35 V60 H55 V35" stroke="#fff" strokeOpacity=".92" strokeWidth="4.5" strokeLinejoin="round" fill="none" />
-      <rect x="35" y="45" width="10" height="15" rx="2" fill="url(#aqarGold)" />
-      <circle cx="58" cy="22" r="3.2" fill="url(#aqarGold)" />
+      <rect x="2" y="2" width="76" height="76" rx="22" fill="url(#aqarBg)" />
+      <path d="M15.5 38 L40 16.5 L64.5 38" stroke="url(#aqarGold)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M23 36 V62 H57 V36" stroke="#ffffff" strokeOpacity=".92" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M34.5 62 V51 A5.5 5.5 0 0 1 45.5 51 V62 Z" fill="url(#aqarGold)" />
+      <path d="M40 27 L41.35 31.15 L45.5 32.5 L41.35 33.85 L40 38 L38.65 33.85 L34.5 32.5 L38.65 31.15 Z" fill="url(#aqarGold)" />
     </svg>
+  );
+}
+
+// الشعار الكامل: الرمز + اسم المنصة
+function Wordmark({ size = 42, tagline = true, light = false }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 11 }}>
+      <Logo size={size} />
+      <span style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 7, lineHeight: 1 }}>
+          <span style={{ fontFamily: "'Noto Kufi Arabic', sans-serif", fontWeight: 800, fontSize: size * 0.56, color: light ? "#fff" : "#0f2e29", letterSpacing: 0 }}>عقار</span>
+          <span style={styles.aiBadge}>AI</span>
+        </span>
+        {tagline && <span style={{ fontSize: 11.5, color: light ? "rgba(255,255,255,.75)" : "#7a7465", fontWeight: 400, lineHeight: 1 }}>مستشارك العقاري الذكي</span>}
+      </span>
+    </span>
   );
 }
 
@@ -313,11 +330,7 @@ export default function AqarAI() {
       <header style={styles.header}>
         <div style={styles.headerInner}>
           <button style={styles.brand} onClick={() => go("home")} aria-label="الرئيسية">
-            <Logo size={40} />
-            <div>
-              <div style={styles.brandName}>عقار <span style={{ color: "#a8792c" }}>AI</span></div>
-              <div style={styles.brandTag}>مستشارك العقاري الذكي</div>
-            </div>
+            <Wordmark size={42} />
           </button>
           <button style={styles.headerCta} onClick={() => go("add")}>
             <PlusCircle size={16} /> <span className="hide-sm">أضف عقارك</span>
@@ -364,10 +377,7 @@ export default function AqarAI() {
 
       <footer style={styles.footer}>
         <div style={styles.footerInner}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Logo size={30} />
-            <span style={{ fontWeight: 800, color: "#13201d" }}>عقار AI</span>
-          </div>
+          <Wordmark size={34} tagline={false} />
           <div>نسخة تجريبية · التقديرات استرشادية وليست ضمانًا استثماريًا</div>
         </div>
       </footer>
@@ -1434,12 +1444,12 @@ const SHADOW = "0 1px 2px rgba(19,32,29,.05), 0 8px 24px -12px rgba(19,32,29,.18
 const SHADOW_LG = "0 2px 4px rgba(19,32,29,.06), 0 24px 48px -20px rgba(19,32,29,.30)";
 
 const globalCSS = `
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Noto+Kufi+Arabic:wght@500;600;700;800&display=swap');
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { background: ${C.bg}; -webkit-font-smoothing: antialiased; }
-  body, input, select, textarea, button { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif; }
-  h1, h2, h3, .display { font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; letter-spacing: -0.01em; }
+  body, input, select, textarea, button { font-family: 'Almarai', 'Segoe UI', system-ui, sans-serif; }
+  h1, h2, h3, .display { font-family: 'Noto Kufi Arabic', 'Almarai', sans-serif; letter-spacing: 0; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   .spin { animation: spin 1s linear infinite; }
@@ -1472,7 +1482,7 @@ const globalCSS = `
 
 const styles = {
   app: {
-    fontFamily: "'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif",
+    fontFamily: "'Almarai', 'Segoe UI', system-ui, sans-serif",
     background: C.bg, minHeight: "100vh", color: C.text, display: "flex", flexDirection: "column",
   },
   header: {
@@ -1482,7 +1492,8 @@ const styles = {
   },
   headerInner: { maxWidth: 1180, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 20px 6px" },
   brand: { display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", padding: 0, textAlign: "right", color: C.ink },
-  brandName: { fontFamily: "'Readex Pro', sans-serif", fontSize: 21, fontWeight: 700, lineHeight: 1, color: C.ink },
+  aiBadge: { fontFamily: "'Segoe UI', system-ui, sans-serif", fontSize: 12, fontWeight: 800, letterSpacing: ".06em", color: "#fff", background: "linear-gradient(135deg, #d8ad5a, #a8792c)", borderRadius: 7, padding: "4px 7px 3px", lineHeight: 1 },
+  brandName: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 21, fontWeight: 700, lineHeight: 1, color: C.ink },
   brandTag: { fontSize: 12, color: C.muted, marginTop: 5 },
   headerCta: {
     display: "flex", alignItems: "center", gap: 7, background: C.primary, color: "#fff", border: "none",
@@ -1503,7 +1514,7 @@ const styles = {
 
   // Page heads
   pageHead: { marginBottom: 18 },
-  pageTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 26, fontWeight: 700, color: C.ink, margin: "0 0 6px" },
+  pageTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 24, fontWeight: 800, color: C.ink, margin: "0 0 6px" },
   pageSub: { fontSize: 14.5, color: C.muted, margin: 0, lineHeight: 1.7 },
 
   // Home / Hero
@@ -1512,8 +1523,8 @@ const styles = {
   heroShade: { position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,28,24,.15) 0%, rgba(8,28,24,.35) 40%, rgba(8,28,24,.88) 100%)" },
   heroContent: { position: "relative", width: "100%", maxWidth: 1180, margin: "0 auto", padding: "120px 20px 48px", color: "#fff" },
   heroEyebrow: { display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600, background: "rgba(255,255,255,.14)", border: "1px solid rgba(255,255,255,.25)", backdropFilter: "blur(8px)", padding: "7px 13px", borderRadius: 30, marginBottom: 18, color: "#f6ecd8" },
-  heroTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: "clamp(34px, 6vw, 58px)", fontWeight: 700, lineHeight: 1.2, margin: "0 0 14px", color: "#fff", textShadow: "0 2px 24px rgba(0,0,0,.25)" },
-  heroSub: { fontSize: "clamp(15px, 2vw, 18px)", lineHeight: 1.8, color: "rgba(255,255,255,.88)", margin: "0 0 28px", maxWidth: 560 },
+  heroTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: "clamp(30px, 5.2vw, 52px)", fontWeight: 800, lineHeight: 1.45, margin: "0 0 14px", color: "#fff", textShadow: "0 2px 24px rgba(0,0,0,.25)" },
+  heroSub: { fontSize: "clamp(15px, 2vw, 18px)", lineHeight: 1.9, fontWeight: 300, color: "rgba(255,255,255,.88)", margin: "0 0 28px", maxWidth: 560 },
   heroSearch: { display: "flex", alignItems: "stretch", gap: 10, background: "#fff", borderRadius: 18, padding: 10, boxShadow: "0 30px 60px -20px rgba(0,0,0,.45)", maxWidth: 760, flexWrap: "wrap" },
   heroField: { flex: "1 1 180px", display: "flex", flexDirection: "column", gap: 2, padding: "6px 12px" },
   heroLabel: { fontSize: 12, fontWeight: 600, color: C.muted },
@@ -1523,11 +1534,11 @@ const styles = {
 
   statsBar: { maxWidth: 1180, margin: "-1px auto 0", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", background: C.surface, borderBottom: `1px solid ${C.border}`, width: "100%" },
   statsItem: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "22px 10px", fontSize: 13, color: C.muted, borderInlineStart: `1px solid ${C.border}` },
-  statsNum: { fontFamily: "'Readex Pro', sans-serif", fontSize: 26, fontWeight: 700, color: C.primary },
+  statsNum: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 26, fontWeight: 700, color: C.primary },
 
   section: { maxWidth: 1180, margin: "0 auto", padding: "48px 20px 20px", width: "100%" },
   sectionHead: { display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, marginBottom: 20 },
-  sectionTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 26, fontWeight: 700, color: C.ink, margin: "0 0 6px" },
+  sectionTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 24, fontWeight: 800, color: C.ink, margin: "0 0 6px" },
   sectionSub: { fontSize: 14.5, color: C.muted, margin: 0 },
   linkBtn: { display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: C.primary, fontWeight: 700, fontSize: 14.5, padding: 6, whiteSpace: "nowrap" },
 
@@ -1535,12 +1546,12 @@ const styles = {
   typeTile: { position: "relative", minHeight: 120, borderRadius: 16, overflow: "hidden", border: "none", padding: 0, background: C.border, boxShadow: SHADOW },
   typeImg: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transition: "transform .5s ease" },
   typeShade: { position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,28,24,0) 35%, rgba(8,28,24,.8) 100%)" },
-  typeLabel: { position: "absolute", bottom: 12, right: 14, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: "'Readex Pro', sans-serif" },
+  typeLabel: { position: "absolute", bottom: 12, right: 14, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: "'Noto Kufi Arabic', sans-serif" },
 
   toolGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 14 },
   toolCard: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "right", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: 22, boxShadow: SHADOW, color: C.text },
   toolIcon: { width: 48, height: 48, borderRadius: 14, background: C.primarySoft, color: C.primary, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 6 },
-  toolTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 17.5, fontWeight: 700, color: C.ink },
+  toolTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 17.5, fontWeight: 700, color: C.ink },
   toolText: { fontSize: 14, lineHeight: 1.75, color: C.muted, flex: 1 },
   toolLink: { display: "flex", alignItems: "center", gap: 5, fontSize: 13.5, fontWeight: 700, color: C.primary, marginTop: 6 },
 
@@ -1548,7 +1559,7 @@ const styles = {
   ctaImg: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
   ctaShade: { position: "absolute", inset: 0, background: "linear-gradient(270deg, rgba(11,58,51,.96) 0%, rgba(11,58,51,.85) 45%, rgba(11,58,51,.25) 100%)" },
   ctaContent: { position: "relative", padding: "40px 32px", maxWidth: 520, color: "#fff" },
-  ctaTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 28, fontWeight: 700, margin: "0 0 10px", color: "#fff" },
+  ctaTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 28, fontWeight: 700, margin: "0 0 10px", color: "#fff" },
   ctaText: { fontSize: 15, lineHeight: 1.8, color: "rgba(255,255,255,.85)", margin: "0 0 22px" },
   ctaBtn: { display: "inline-flex", alignItems: "center", gap: 8, background: `linear-gradient(135deg, ${C.goldLight}, ${C.gold})`, color: "#1b1405", border: "none", borderRadius: 13, padding: "13px 24px", fontSize: 15.5, fontWeight: 700 },
 
@@ -1557,7 +1568,7 @@ const styles = {
   chatScroll: { flex: 1, overflowY: "auto", padding: "26px 20px", display: "flex", flexDirection: "column", gap: 14 },
   emptyChat: { margin: "auto", textAlign: "center", maxWidth: 520 },
   emptyIcon: { width: 68, height: 68, borderRadius: 20, background: C.primary, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px", boxShadow: SHADOW_LG },
-  emptyTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 25, fontWeight: 700, margin: "0 0 10px", color: C.ink },
+  emptyTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 25, fontWeight: 700, margin: "0 0 10px", color: C.ink },
   emptySub: { fontSize: 15, color: C.muted, margin: "0 0 24px", lineHeight: 1.8 },
   chips: { display: "flex", flexDirection: "column", gap: 9 },
   chip: { textAlign: "right", padding: "14px 16px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, color: C.text, fontSize: 14.5, boxShadow: SHADOW },
@@ -1585,7 +1596,7 @@ const styles = {
   cardImg: { position: "relative", height: 190, background: C.border, overflow: "hidden" },
   cardPhoto: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transition: "transform .5s ease" },
   cardShade: { position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,28,24,0) 45%, rgba(8,28,24,.75) 100%)" },
-  cardImgPrice: { position: "absolute", bottom: 12, right: 14, color: "#fff", fontSize: 21, fontWeight: 700, fontFamily: "'Readex Pro', sans-serif", textShadow: "0 1px 10px rgba(0,0,0,.3)" },
+  cardImgPrice: { position: "absolute", bottom: 12, right: 14, color: "#fff", fontSize: 21, fontWeight: 700, fontFamily: "'Noto Kufi Arabic', sans-serif", textShadow: "0 1px 10px rgba(0,0,0,.3)" },
   tierBadge: { position: "absolute", top: 12, right: 12, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, background: "rgba(255,255,255,.94)", color: C.ink, borderRadius: 30, padding: "5px 11px" },
   cardBody: { padding: "14px 16px 16px" },
   cardTop: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
@@ -1599,7 +1610,7 @@ const styles = {
 
   // Forms
   formCard: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: 24, marginBottom: 18, boxShadow: SHADOW },
-  formTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 21, fontWeight: 700, margin: "0 0 20px", color: C.ink },
+  formTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 21, fontWeight: 700, margin: "0 0 20px", color: C.ink },
   field: { marginBottom: 15, display: "flex", flexDirection: "column", gap: 7 },
   numInput: { background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", color: C.ink, fontSize: 15, outline: "none" },
   select: { background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", color: C.ink, fontSize: 15, outline: "none" },
@@ -1608,14 +1619,14 @@ const styles = {
   resultCard: { background: C.surface, border: `1px solid ${C.border}`, borderTop: `4px solid ${C.gold}`, borderRadius: 20, padding: 24, boxShadow: SHADOW_LG, animation: "fadeUp .35s ease" },
   resRow: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
   resLabel: { fontSize: 14, color: C.muted },
-  resBig: { fontSize: 25, fontWeight: 800, color: C.primary, fontFamily: "'Readex Pro', sans-serif" },
+  resBig: { fontSize: 25, fontWeight: 800, color: C.primary, fontFamily: "'Noto Kufi Arabic', sans-serif" },
   resMid: { fontSize: 18, fontWeight: 700, color: C.ink },
   verdict: { display: "flex", alignItems: "center", gap: 8, padding: "12px 15px", borderRadius: 13, fontSize: 14.5, marginBottom: 18 },
   scoreWrap: { marginTop: 4 },
   scoreLabel: { fontSize: 13.5, color: C.muted, marginBottom: 9 },
   scoreBarBg: { height: 10, background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 6, overflow: "hidden", marginBottom: 8 },
   scoreBarFill: { height: "100%", background: `linear-gradient(90deg, ${C.primary}, #1d7a6a)`, borderRadius: 6, transition: "width .6s" },
-  scoreNum: { fontSize: 28, fontWeight: 800, textAlign: "left", color: C.ink, fontFamily: "'Readex Pro', sans-serif" },
+  scoreNum: { fontSize: 28, fontWeight: 800, textAlign: "left", color: C.ink, fontFamily: "'Noto Kufi Arabic', sans-serif" },
   tierRow: { marginTop: 16, paddingTop: 14, borderTop: `1px solid ${C.border}`, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" },
   tierTag: { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, background: C.surface2, border: "1px solid", borderRadius: 30, padding: "5px 12px", whiteSpace: "nowrap" },
   estNote: { marginTop: 14, paddingTop: 13, borderTop: `1px solid ${C.border}`, fontSize: 13, color: C.muted, lineHeight: 1.7 },
@@ -1623,7 +1634,7 @@ const styles = {
   // بوابة دخول الأدمن
   loginCard: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: "40px 28px", textAlign: "center", maxWidth: 400, margin: "30px auto", boxShadow: SHADOW_LG },
   loginIcon: { width: 66, height: 66, borderRadius: 20, background: C.goldSoft, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" },
-  loginTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 22, fontWeight: 700, margin: "0 0 8px", color: C.ink },
+  loginTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 22, fontWeight: 700, margin: "0 0 8px", color: C.ink },
   loginSub: { fontSize: 14, color: C.muted, margin: "0 0 22px", lineHeight: 1.7 },
   loginError: { fontSize: 13, color: C.danger, marginBottom: 4 },
   loginHint: { fontSize: 12, color: C.subtle, marginTop: 14 },
@@ -1634,7 +1645,7 @@ const styles = {
   stat: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18, boxShadow: SHADOW },
   statAccent: { border: `1px solid ${C.goldLight}`, background: `linear-gradient(135deg, #fffaf0, ${C.goldSoft})` },
   statLabel: { fontSize: 13, color: C.muted, marginBottom: 8 },
-  statValue: { fontSize: 22, fontWeight: 800, color: C.ink, fontFamily: "'Readex Pro', sans-serif" },
+  statValue: { fontSize: 22, fontWeight: 800, color: C.ink, fontFamily: "'Noto Kufi Arabic', sans-serif" },
 
   // Vision
   uploadBox: { width: "100%", padding: "40px 32px", background: C.surface2, border: `2px dashed ${C.borderStrong}`, borderRadius: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, color: C.ink, fontSize: 15.5, fontWeight: 600 },
@@ -1699,7 +1710,7 @@ const styles = {
   // شاشة النجاح
   successCard: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: "40px 26px", textAlign: "center", maxWidth: 460, margin: "20px auto", boxShadow: SHADOW_LG },
   successIcon: { width: 66, height: 66, borderRadius: "50%", background: C.success, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" },
-  successTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 23, fontWeight: 700, margin: "0 0 10px", color: C.ink },
+  successTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 23, fontWeight: 700, margin: "0 0 10px", color: C.ink },
   successText: { fontSize: 14.5, color: C.muted, lineHeight: 1.8, margin: "0 0 22px" },
 
   // لوحة الأدمن
@@ -1707,7 +1718,7 @@ const styles = {
   adminStats: { display: "flex", gap: 10, marginBottom: 20 },
   adminStat: { flex: 1, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "15px 10px", textAlign: "center", color: C.ink, boxShadow: SHADOW },
   adminStatOn: { border: `1.5px solid ${C.primary}`, background: C.primarySoft },
-  adminStatNum: { fontSize: 26, fontWeight: 800, marginBottom: 4, fontFamily: "'Readex Pro', sans-serif" },
+  adminStatNum: { fontSize: 26, fontWeight: 800, marginBottom: 4, fontFamily: "'Noto Kufi Arabic', sans-serif" },
   adminStatLabel: { fontSize: 12.5, color: C.muted, display: "flex", alignItems: "center", justifyContent: "center", gap: 4 },
   adminList: { display: "flex", flexDirection: "column", gap: 12 },
   adminRow: { display: "flex", gap: 13, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, boxShadow: SHADOW },

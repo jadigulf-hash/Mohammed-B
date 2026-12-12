@@ -1,11 +1,15 @@
 <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14594d"/><stop offset="1" stop-color="#0b3a33"/></linearGradient>
-    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd08f"/><stop offset="1" stop-color="#c69a45"/></linearGradient>
+    <linearGradient id="bg" x1="10" y1="4" x2="70" y2="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a6b5c"/><stop offset="1" stop-color="#0a332d"/></linearGradient>
+    <linearGradient id="gd" x1="20" y1="14" x2="60" y2="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6e2b0"/><stop offset=".5" stop-color="#d8ad5a"/><stop offset="1" stop-color="#b3853a"/></linearGradient>
   </defs>
-  <rect x="2" y="2" width="76" height="76" rx="20" fill="url(#bg)"/>
-  <path d="M17 41 L40 20 L63 41" stroke="url(#gd)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <path d="M25 35 V60 H55 V35" stroke="#fff" stroke-opacity=".92" stroke-width="4.5" stroke-linejoin="round" fill="none"/>
-  <rect x="35" y="45" width="10" height="15" rx="2" fill="url(#gd)"/>
-  <circle cx="58" cy="22" r="3.2" fill="url(#gd)"/>
+  <rect x="2" y="2" width="76" height="76" rx="22" fill="url(#bg)"/>
+  <!-- roof -->
+  <path d="M15.5 38 L40 16.5 L64.5 38" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- walls -->
+  <path d="M23 36 V62 H57 V36" stroke="#ffffff" stroke-opacity=".92" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- arched door -->
+  <path d="M34.5 62 V51 A5.5 5.5 0 0 1 45.5 51 V62 Z" fill="url(#gd)"/>
+  <!-- AI sparkle in gable -->
+  <path d="M40 27 L41.35 31.15 L45.5 32.5 L41.35 33.85 L40 38 L38.65 33.85 L34.5 32.5 L38.65 31.15 Z" fill="url(#gd)"/>
 </svg>
