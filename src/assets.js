@@ -18,9 +18,26 @@ const TYPE_FILES = {
   "مستودع": "hf_20261212_013312_8b1db906-2817-42da-942a-c1e786e92e3e",
 };
 
-// صورة مصغّرة خفيفة لكل نوع عقار (للبطاقات)
-export function typeImage(type, size = "thumb") {
-  const f = TYPE_FILES[type] || TYPE_FILES["شقة"];
+// صور إضافية لأكثر الأنواع شيوعًا حتى لا تتكرر نفس الصورة في البطاقات
+const TYPE_VARIANTS = {
+  "فيلا": ["hf_20261212_013951_fbe04374-7fe6-449c-81eb-4bea5c21ff32", "hf_20261212_013952_5f5230ec-4a21-4966-b1d4-a2b3bd40e9d6", "hf_20261212_013951_617ac558-b366-4293-825a-17e1c6abc0b8"],
+  "شقة": ["hf_20261212_013950_bb05ba15-cf57-475d-ac83-c50a979b58a0", "hf_20261212_013952_2719c1e0-db64-42e8-bc2b-bf0ecb554177", "hf_20261212_013950_32c82c74-a325-4fcf-b3fe-1ebc156d67b4"],
+  "أرض": ["hf_20261212_013952_30abe246-fa3d-42d4-bea4-72756bcf3a7c", "hf_20261212_013952_951daa48-da58-476a-8203-5f5cbb968d4e"],
+  "دور": ["hf_20261212_013950_e44306dd-cdce-4ea0-872f-733f0bc24a58"],
+};
+
+function hash(v) {
+  const str = String(v ?? "");
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+// صورة نوع العقار. seed (مثل رقم الإعلان) يختار صورة ثابتة من البدائل
+export function typeImage(type, size = "thumb", seed) {
+  const main = TYPE_FILES[type] || TYPE_FILES["شقة"];
+  const pool = [main, ...(TYPE_VARIANTS[type] || [])];
+  const f = seed == null ? main : pool[hash(seed) % pool.length];
   return size === "full" ? full(f) : thumb(f);
 }
 

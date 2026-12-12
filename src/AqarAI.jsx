@@ -589,7 +589,7 @@ function PropCard({ p }) {
   return (
     <div className="prop-card" style={{ ...styles.card, ...(p.featured ? styles.cardFeatured : {}) }}>
       <div style={styles.cardImg}>
-        <img src={typeImage(p.type)} alt={p.type} loading="lazy" style={styles.cardPhoto} />
+        <img src={typeImage(p.type, "thumb", p.id)} alt={p.type} loading="lazy" style={styles.cardPhoto} />
         <div style={styles.cardShade} />
         {ts && (
           <span style={styles.tierBadge}>
@@ -700,7 +700,7 @@ function HomeTab({ properties = [], onSearch, go }) {
             <p style={styles.sectionSub}>من الشقق والفلل إلى الأراضي والمستودعات</p>
           </div>
         </div>
-        <div style={styles.typeGrid}>
+        <div style={styles.typeGrid} className="type-grid">
           {TYPE_GALLERY.map((t) => (
             <button key={t} className="type-tile" style={styles.typeTile} onClick={() => onSearch({ type: t })}>
               <img src={typeImage(t)} alt={t} loading="lazy" style={styles.typeImg} />
@@ -1359,7 +1359,7 @@ function AdminPanel({ properties, setStatus, toggleFeatured, removeProperty, onL
       <div style={styles.adminList}>
         {list.map((p) => (
           <div key={p.id} style={styles.adminRow}>
-            <img src={typeImage(p.type)} alt={p.type} style={styles.adminRowImg} />
+            <img src={typeImage(p.type, "thumb", p.id)} alt={p.type} style={styles.adminRowImg} />
             <div style={styles.adminRowBody}>
               <div style={styles.adminRowTop}>
                 <span style={styles.adminRowTitle}>{p.type} · {p.listing || "بيع"} · {p.district}</span>
@@ -1461,8 +1461,12 @@ const globalCSS = `
   .prop-card:hover img { transform: scale(1.04); }
   .type-tile:hover img { transform: scale(1.07); }
   .tool-card:hover { border-color: ${C.primary} !important; transform: translateY(-2px); box-shadow: ${SHADOW_LG} !important; }
+  .type-grid { grid-template-columns: repeat(4, 1fr) !important; grid-auto-rows: 150px; }
+  .type-grid > :first-child { grid-column: span 2; grid-row: span 2; }
+  .type-grid > :first-child span { font-size: 22px !important; }
   @media (max-width: 640px) {
     .hide-sm { display: none !important; }
+    .type-grid { grid-template-columns: repeat(2, 1fr) !important; grid-auto-rows: 120px; }
   }
 `;
 
@@ -1528,7 +1532,7 @@ const styles = {
   linkBtn: { display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: C.primary, fontWeight: 700, fontSize: 14.5, padding: 6, whiteSpace: "nowrap" },
 
   typeGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12 },
-  typeTile: { position: "relative", height: 130, borderRadius: 16, overflow: "hidden", border: "none", padding: 0, background: C.border, boxShadow: SHADOW },
+  typeTile: { position: "relative", minHeight: 120, borderRadius: 16, overflow: "hidden", border: "none", padding: 0, background: C.border, boxShadow: SHADOW },
   typeImg: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transition: "transform .5s ease" },
   typeShade: { position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,28,24,0) 35%, rgba(8,28,24,.8) 100%)" },
   typeLabel: { position: "absolute", bottom: 12, right: 14, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: "'Readex Pro', sans-serif" },
