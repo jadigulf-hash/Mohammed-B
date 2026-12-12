@@ -4,6 +4,8 @@ const full = (name) => `${CDN}${name}.jpeg`;
 const thumb = (name) => `${CDN}${name}_min.webp`;
 
 export const HERO_IMG = full("hf_20261212_013309_82f6223c-226b-4695-b065-c594e9fae61c");
+export const PLAN_IMG = full("hf_20261212_120856_f1f0c963-0182-44e2-8283-0087ea13912d");
+export const KEY_IMG = full("hf_20261212_120854_9497462b-892c-43f5-8eda-0643ca7ec0ba");
 export const HERO_THUMB = thumb("hf_20261212_013309_82f6223c-226b-4695-b065-c594e9fae61c");
 
 const TYPE_FILES = {

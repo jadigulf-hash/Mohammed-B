@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { supabase, fromRow, toRow } from "./lib/supabase.js";
 import { Search, MessageSquare, Calculator, ScanLine, TrendingUp, MapPin, Send, Loader2, ArrowUpRight, ArrowDownRight, ArrowLeft, Sparkles, Upload, X, BarChart3, PlusCircle, ShieldCheck, Check, Trash2, Star, Clock, Home, BedDouble, Maximize2, CalendarDays } from "lucide-react";
-import { HERO_IMG, typeImage, TYPE_GALLERY } from "./assets.js";
+import { HERO_IMG, PLAN_IMG, KEY_IMG, typeImage, TYPE_GALLERY } from "./assets.js";
 
 // ============================================================
 // بيانات جغرافية شاملة (مدمجة)
@@ -220,20 +220,21 @@ function Logo({ size = 40 }) {
     <svg width={size} height={size} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار عقار AI">
       <defs>
         <linearGradient id="aqarBg" x1="10" y1="4" x2="70" y2="78" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#1a6b5c" />
-          <stop offset="1" stopColor="#0a332d" />
+          <stop offset="0" stopColor="#17614f" />
+          <stop offset="1" stopColor="#0a302a" />
         </linearGradient>
         <linearGradient id="aqarGold" x1="20" y1="14" x2="60" y2="66" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f6e2b0" />
-          <stop offset=".5" stopColor="#d8ad5a" />
-          <stop offset="1" stopColor="#b3853a" />
+          <stop offset="0" stopColor="#f7e4b3" />
+          <stop offset=".5" stopColor="#dcb262" />
+          <stop offset="1" stopColor="#b8893a" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="76" height="76" rx="22" fill="url(#aqarBg)" />
-      <path d="M15.5 38 L40 16.5 L64.5 38" stroke="url(#aqarGold)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M23 36 V62 H57 V36" stroke="#ffffff" strokeOpacity=".92" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M34.5 62 V51 A5.5 5.5 0 0 1 45.5 51 V62 Z" fill="url(#aqarGold)" />
-      <path d="M40 27 L41.35 31.15 L45.5 32.5 L41.35 33.85 L40 38 L38.65 33.85 L34.5 32.5 L38.65 31.15 Z" fill="url(#aqarGold)" />
+      <rect x="2.6" y="2.6" width="74.8" height="74.8" rx="21.4" stroke="#f7e4b3" strokeOpacity=".18" strokeWidth="1.2" />
+      <path d="M14 40 L40 17 L66 40" stroke="url(#aqarGold)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M21.5 35 V62.5 M58.5 35 V62.5 M15.5 62.5 H64.5" stroke="url(#aqarGold)" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M33.5 62.5 V50 A6.5 6.5 0 0 1 46.5 50 V62.5" stroke="url(#aqarGold)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M40 26.5 L41.25 30.25 L45 31.5 L41.25 32.75 L40 36.5 L38.75 32.75 L35 31.5 L38.75 30.25 Z" fill="#fff" />
     </svg>
   );
 }
@@ -794,8 +795,9 @@ function Valuation() {
 
   return (
     <div style={styles.pad}>
+      <PageBanner img={PLAN_IMG} title="تقييم السعر الحقيقي" sub="قارن السعر المعروض بمتوسط الحي والمدينة، واحصل على مؤشر استثماري من 100." />
       <div style={styles.formCard}>
-        <h3 style={styles.formTitle}>تقييم السعر الحقيقي</h3>
+        
 
         <div style={styles.selectRow}>
           <div style={styles.selectCol}>
@@ -880,8 +882,9 @@ function RentCalculator() {
 
   return (
     <div style={styles.pad}>
+      <PageBanner img={KEY_IMG} title="حاسبة العائد الإيجاري" sub="احسب الدخل الصافي ونسبة العائد ومدة استرداد رأس المال في ثوانٍ." />
       <div style={styles.formCard}>
-        <h3 style={styles.formTitle}>حاسبة العائد الإيجاري</h3>
+        
         <Field label="سعر العقار (ر.س)"><input type="number" value={price} onChange={(e) => setPrice(+e.target.value)} style={styles.numInput} /></Field>
         <Field label="الإيجار الشهري المتوقع (ر.س)"><input type="number" value={rentMonthly} onChange={(e) => setRentMonthly(+e.target.value)} style={styles.numInput} /></Field>
         <Field label={`مصاريف وصيانة سنوية: ${expenses}%`}>
@@ -952,8 +955,9 @@ function VisionTab() {
 
   return (
     <div style={styles.pad}>
+      <PageBanner img={PLAN_IMG} title="تحليل صورة العقار" sub="ارفع صورة وسيحلل الذكاء الاصطناعي التشطيبات وجودة البناء والملاحظات الظاهرة." />
       <div style={styles.formCard}>
-        <h3 style={styles.formTitle}>تحليل صورة العقار بالذكاء الاصطناعي</h3>
+        
         {!img ? (
           <button style={styles.uploadBox} onClick={() => fileRef.current?.click()}>
             <Upload size={28} color="#a8792c" />
@@ -1096,8 +1100,9 @@ function AddProperty({ onAdd, onDone, bankAccounts = [] }) {
 
   return (
     <div style={styles.pad}>
+      <PageBanner img={KEY_IMG} title="أضف عقارك" sub="انشر إعلانك مجانًا. يُراجع كل إعلان قبل نشره، ولا عمولة إلا بعد إتمام البيع." />
       <div style={styles.formCard}>
-        <h3 style={styles.formTitle}>أضف عقارك</h3>
+        
         <p style={styles.formHint}>يُراجَع كل إعلان قبل نشره. الحقول المعلّمة بـ * مطلوبة.</p>
 
         {/* الموقع */}
@@ -1412,6 +1417,18 @@ function AdminPanel({ properties, setStatus, toggleFeatured, removeProperty, onL
 
 
 // --- مكوّنات صغيرة ---
+function PageBanner({ img, title, sub }) {
+  return (
+    <div style={styles.banner}>
+      <img src={img} alt="" style={styles.bannerImg} />
+      <div style={styles.bannerShade} />
+      <div style={styles.bannerText}>
+        <h2 style={styles.bannerTitle}>{title}</h2>
+        {sub && <p style={styles.bannerSub}>{sub}</p>}
+      </div>
+    </div>
+  );
+}
 function Field({ label, children }) {
   return (
     <div style={styles.field}>
@@ -1511,6 +1528,14 @@ const styles = {
   pad: { padding: "28px 20px 40px", maxWidth: 760, margin: "0 auto", width: "100%", animation: "fadeUp .35s ease" },
   footer: { marginTop: 40, borderTop: `1px solid ${C.border}`, background: C.surface, fontSize: 12.5, color: C.muted },
   footerInner: { maxWidth: 1180, margin: "0 auto", padding: "20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" },
+
+  // بانر الصفحات
+  banner: { position: "relative", height: 170, borderRadius: 22, overflow: "hidden", marginBottom: 18, display: "flex", alignItems: "flex-end", boxShadow: SHADOW_LG },
+  bannerImg: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
+  bannerShade: { position: "absolute", inset: 0, background: "linear-gradient(270deg, rgba(10,48,42,.94) 0%, rgba(10,48,42,.78) 50%, rgba(10,48,42,.25) 100%)" },
+  bannerText: { position: "relative", padding: "20px 24px", maxWidth: 520 },
+  bannerTitle: { fontFamily: "'Noto Kufi Arabic', sans-serif", fontSize: 23, fontWeight: 800, color: "#fff", margin: "0 0 6px" },
+  bannerSub: { fontSize: 14, lineHeight: 1.8, color: "rgba(255,255,255,.85)", margin: 0 },
 
   // Page heads
   pageHead: { marginBottom: 18 },
@@ -1667,7 +1692,7 @@ const styles = {
   cardRegion: { fontSize: 12.5, color: C.subtle, marginBottom: 12, paddingRight: 19 },
 
   // نموذج الإضافة
-  formHint: { fontSize: 13.5, color: C.muted, margin: "-12px 0 18px", lineHeight: 1.7 },
+  formHint: { fontSize: 13.5, color: C.muted, margin: "0 0 6px", lineHeight: 1.7 },
   sectionLabel: { fontSize: 14, fontWeight: 700, color: C.primary, margin: "24px 0 12px", paddingBottom: 8, borderBottom: `1px solid ${C.border}` },
   textarea: { width: "100%", background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", color: C.ink, fontSize: 14.5, outline: "none", resize: "vertical", lineHeight: 1.8 },
   genBtn: { display: "flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 700, background: C.goldSoft, border: `1px solid ${C.goldLight}`, color: C.gold, borderRadius: 10, padding: "6px 12px" },

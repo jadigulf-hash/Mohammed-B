@@ -1,15 +1,12 @@
 <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="10" y1="4" x2="70" y2="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a6b5c"/><stop offset="1" stop-color="#0a332d"/></linearGradient>
-    <linearGradient id="gd" x1="20" y1="14" x2="60" y2="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6e2b0"/><stop offset=".5" stop-color="#d8ad5a"/><stop offset="1" stop-color="#b3853a"/></linearGradient>
+    <linearGradient id="bg" x1="10" y1="4" x2="70" y2="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#17614f"/><stop offset="1" stop-color="#0a302a"/></linearGradient>
+    <linearGradient id="gd" x1="18" y1="14" x2="62" y2="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f7e4b3"/><stop offset=".5" stop-color="#dcb262"/><stop offset="1" stop-color="#b8893a"/></linearGradient>
   </defs>
   <rect x="2" y="2" width="76" height="76" rx="22" fill="url(#bg)"/>
-  <!-- roof -->
-  <path d="M15.5 38 L40 16.5 L64.5 38" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- walls -->
-  <path d="M23 36 V62 H57 V36" stroke="#ffffff" stroke-opacity=".92" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- arched door -->
-  <path d="M34.5 62 V51 A5.5 5.5 0 0 1 45.5 51 V62 Z" fill="url(#gd)"/>
-  <!-- AI sparkle in gable -->
-  <path d="M40 27 L41.35 31.15 L45.5 32.5 L41.35 33.85 L40 38 L38.65 33.85 L34.5 32.5 L38.65 31.15 Z" fill="url(#gd)"/>
+  <rect x="2.6" y="2.6" width="74.8" height="74.8" rx="21.4" stroke="#f7e4b3" stroke-opacity=".18" stroke-width="1.2"/>
+  <path d="M14 40 L40 17 L66 40" stroke="url(#gd)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 35 V62.5 M58.5 35 V62.5 M15.5 62.5 H64.5" stroke="url(#gd)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M33.5 62.5 V50 A6.5 6.5 0 0 1 46.5 50 V62.5" stroke="url(#gd)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 26.5 L41.25 30.25 L45 31.5 L41.25 32.75 L40 36.5 L38.75 32.75 L35 31.5 L38.75 30.25 Z" fill="#fff"/>
 </svg>
