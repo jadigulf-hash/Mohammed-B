@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { supabase, fromRow, toRow } from "./lib/supabase.js";
-import { Search, MessageSquare, Calculator, ScanLine, TrendingUp, MapPin, Send, Loader2, ArrowUpRight, ArrowDownRight, Sparkles, Upload, X, BarChart3, PlusCircle, ShieldCheck, Check, Trash2, Star, Clock } from "lucide-react";
+import { Search, MessageSquare, Calculator, ScanLine, TrendingUp, MapPin, Send, Loader2, ArrowUpRight, ArrowDownRight, ArrowLeft, Sparkles, Upload, X, BarChart3, PlusCircle, ShieldCheck, Check, Trash2, Star, Clock, Home, BedDouble, Maximize2, CalendarDays } from "lucide-react";
+import { HERO_IMG, typeImage, TYPE_GALLERY } from "./assets.js";
 
 // ============================================================
 // بيانات جغرافية شاملة (مدمجة)
@@ -156,9 +157,9 @@ const DISTRICTS = {
 
 // خصائص العرض لكل فئة
 const TIER_STYLE = {
-  "راقٍ":   { color: "#d4a437", dot: "🟡", note: "سعر دخول مرتفع، نمو قيمة أقوى" },
-  "متوازن": { color: "#4ade80", dot: "🟢", note: "أفضل توازن بين السعر والعائد" },
-  "ناشئ":   { color: "#60a5fa", dot: "🔵", note: "دخول رخيص، رهان طويل المدى" },
+  "راقٍ":   { color: "#a8792c", dot: "🟡", note: "سعر دخول مرتفع، نمو قيمة أقوى" },
+  "متوازن": { color: "#15803d", dot: "🟢", note: "أفضل توازن بين السعر والعائد" },
+  "ناشئ":   { color: "#2563eb", dot: "🔵", note: "دخول رخيص، رهان طويل المدى" },
 };
 
 // حالات العقار: "منشور" يظهر للجميع | "معلّق" بانتظار الأدمن | "مرفوض"
@@ -201,6 +202,7 @@ async function callClaude(messages, systemPrompt, maxTokens = 1200) {
 
 // ============================================================
 const TABS = [
+  { id: "home", label: "الرئيسية", icon: Home },
   { id: "advisor", label: "المستشار الذكي", icon: MessageSquare },
   { id: "search", label: "البحث", icon: Search },
   { id: "valuation", label: "تقييم السعر", icon: TrendingUp },
@@ -217,20 +219,30 @@ function Logo({ size = 40 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار عقار AI">
       <defs>
+        <linearGradient id="aqarBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#14594d" />
+          <stop offset="1" stopColor="#0b3a33" />
+        </linearGradient>
         <linearGradient id="aqarGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e9c46a" />
-          <stop offset="1" stopColor="#d4a437" />
+          <stop offset="0" stopColor="#ecd08f" />
+          <stop offset="1" stopColor="#c69a45" />
         </linearGradient>
       </defs>
-      <circle cx="40" cy="40" r="37" fill="#1c1917" stroke="url(#aqarGold)" strokeWidth="3" />
-      <path d="M40 20 L20 62 L60 62 Z" fill="url(#aqarGold)" />
-      <rect x="34" y="46" width="12" height="16" fill="#1c1917" />
+      <rect x="2" y="2" width="76" height="76" rx="20" fill="url(#aqarBg)" />
+      <path d="M17 41 L40 20 L63 41" stroke="url(#aqarGold)" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M25 35 V60 H55 V35" stroke="#fff" strokeOpacity=".92" strokeWidth="4.5" strokeLinejoin="round" fill="none" />
+      <rect x="35" y="45" width="10" height="15" rx="2" fill="url(#aqarGold)" />
+      <circle cx="58" cy="22" r="3.2" fill="url(#aqarGold)" />
     </svg>
   );
 }
 
 export default function AqarAI() {
-  const [tab, setTab] = useState("advisor");
+  const [tab, setTab] = useState("home");
+  // فلاتر مسبقة للبحث عند القدوم من الصفحة الرئيسية
+  const [searchPreset, setSearchPreset] = useState({ key: 0 });
+  function goSearch(preset = {}) { setSearchPreset({ ...preset, key: Date.now() }); setTab("search"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function go(id) { setTab(id); window.scrollTo({ top: 0, behavior: "smooth" }); }
   // مصدر الحقيقة الوحيد للعقارات — قاعدة بيانات Supabase
   const [properties, setProperties] = useState([]);
   const [bankAccounts, setBankAccounts] = useState([]);
@@ -299,41 +311,42 @@ export default function AqarAI() {
 
       {/* Header */}
       <header style={styles.header}>
-        <div style={styles.brand}>
-          <Logo size={42} />
-          <div>
-            <div style={styles.brandName}>عقار <span style={{ color: "#d4a437" }}>AI</span></div>
-            <div style={styles.brandTag}>عقارك بذكاء</div>
-          </div>
+        <div style={styles.headerInner}>
+          <button style={styles.brand} onClick={() => go("home")} aria-label="الرئيسية">
+            <Logo size={40} />
+            <div>
+              <div style={styles.brandName}>عقار <span style={{ color: "#a8792c" }}>AI</span></div>
+              <div style={styles.brandTag}>مستشارك العقاري الذكي</div>
+            </div>
+          </button>
+          <button style={styles.headerCta} onClick={() => go("add")}>
+            <PlusCircle size={16} /> <span className="hide-sm">أضف عقارك</span>
+          </button>
         </div>
-        <div style={styles.headerBadge}>
-          <Sparkles size={13} color="#d4a437" />
-          <span>مدعوم بـ Claude</span>
-        </div>
+        {/* Tabs */}
+        <nav style={styles.tabs} className="no-scrollbar">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const active = tab === t.id;
+            return (
+              <button key={t.id} onClick={() => go(t.id)} className="tab-btn"
+                style={{ ...styles.tab, ...(active ? styles.tabActive : {}) }}>
+                <Icon size={16} strokeWidth={active ? 2.4 : 1.9} />
+                <span>{t.label}</span>
+                {t.id === "admin" && pendingCount > 0 && (
+                  <span style={styles.tabBadge}>{pendingCount}</span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
       </header>
-
-      {/* Tabs */}
-      <nav style={styles.tabs}>
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const active = tab === t.id;
-          return (
-            <button key={t.id} onClick={() => setTab(t.id)}
-              style={{ ...styles.tab, ...(active ? styles.tabActive : {}) }}>
-              <Icon size={16} strokeWidth={active ? 2.5 : 2} />
-              <span>{t.label}</span>
-              {t.id === "admin" && pendingCount > 0 && (
-                <span style={styles.tabBadge}>{pendingCount}</span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
 
       <main style={styles.main}>
         {loadError && <div style={{ ...styles.loginError, textAlign: "center", padding: 10 }}>{loadError}</div>}
+        {tab === "home" && <HomeTab properties={published} onSearch={goSearch} go={go} />}
         {tab === "advisor" && <Advisor properties={published} />}
-        {tab === "search" && <SearchTab properties={published} />}
+        {tab === "search" && <SearchTab key={searchPreset.key} preset={searchPreset} properties={published} />}
         {tab === "valuation" && <Valuation />}
         {tab === "calc" && <RentCalculator />}
         {tab === "vision" && <VisionTab />}
@@ -350,7 +363,13 @@ export default function AqarAI() {
       </main>
 
       <footer style={styles.footer}>
-        عقار AI · نسخة تجريبية · التقديرات استرشادية وليست ضمانًا استثماريًا
+        <div style={styles.footerInner}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Logo size={30} />
+            <span style={{ fontWeight: 800, color: "#13201d" }}>عقار AI</span>
+          </div>
+          <div>نسخة تجريبية · التقديرات استرشادية وليست ضمانًا استثماريًا</div>
+        </div>
       </footer>
     </div>
   );
@@ -421,7 +440,7 @@ ${tiersGuide}
       <div ref={scrollRef} style={styles.chatScroll}>
         {msgs.length === 0 && (
           <div style={styles.emptyChat}>
-            <div style={styles.emptyIcon}><MessageSquare size={26} color="#d4a437" /></div>
+            <div style={styles.emptyIcon}><MessageSquare size={28} color="#ecd08f" /></div>
             <h2 style={styles.emptyTitle}>اكتب طلبك بالعربية الطبيعية</h2>
             <p style={styles.emptySub}>صف ميزانيتك ومدينتك وهدفك، ودع الذكاء الاصطناعي يجد لك أفضل عقار.</p>
             <div style={styles.chips}>
@@ -441,7 +460,7 @@ ${tiersGuide}
         {loading && (
           <div style={{ ...styles.bubbleRow, justifyContent: "flex-end" }}>
             <div style={{ ...styles.bubble, ...styles.bubbleAI, display: "flex", gap: 8, alignItems: "center" }}>
-              <Loader2 size={15} className="spin" color="#d4a437" /> يحلل الخيارات…
+              <Loader2 size={15} className="spin" color="#a8792c" /> يحلل الخيارات…
             </div>
           </div>
         )}
@@ -465,15 +484,15 @@ ${tiersGuide}
 // ============================================================
 // 2) البحث
 // ============================================================
-function SearchTab({ properties = [] }) {
-  const [region, setRegion] = useState("الكل");
-  const [city, setCity] = useState("الكل");
+function SearchTab({ properties = [], preset = {} }) {
+  const [region, setRegion] = useState(preset.region || "الكل");
+  const [city, setCity] = useState(preset.city || "الكل");
   const [district, setDistrict] = useState("الكل");
-  const [type, setType] = useState("الكل");
+  const [type, setType] = useState(preset.type || "الكل");
   const [tier, setTier] = useState("الكل");
-  const [maxPrice, setMaxPrice] = useState(3000000);
+  const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
 
-  const types = ["الكل", "شقة", "فيلا", "أرض"];
+  const types = ["الكل", ...TYPE_GALLERY];
   const tiers = ["الكل", "راقٍ", "متوازن", "ناشئ"];
 
   // قوائم متتالية معتمدة على النظام الجغرافي
@@ -489,7 +508,7 @@ function SearchTab({ properties = [] }) {
       (district === "الكل" || p.district === district) &&
       (type === "الكل" || p.type === type) &&
       (tier === "الكل" || (DISTRICTS[p.district]?.tier === tier)) &&
-      p.price <= maxPrice
+      (maxPrice >= MAX_PRICE || p.price <= maxPrice)
   );
 
   // العقارات المميّزة أولًا
@@ -497,7 +516,11 @@ function SearchTab({ properties = [] }) {
 
   return (
     <div style={styles.pad}>
-      <div style={styles.filters}>
+      <div style={styles.pageHead}>
+        <h2 style={styles.pageTitle}>تصفّح العقارات</h2>
+        <p style={styles.pageSub}>فلتر حسب المنطقة والنوع والميزانية، والعقارات المميّزة تظهر أولًا.</p>
+      </div>
+      <div style={{ ...styles.formCard, ...styles.filters }}>
         {/* المنطقة → المدينة → الحي عبر قوائم منسدلة */}
         <div style={styles.selectRow}>
           <div style={styles.selectCol}>
@@ -536,14 +559,14 @@ function SearchTab({ properties = [] }) {
           <div style={styles.pills}>
             {tiers.map((t) => (
               <button key={t} onClick={() => setTier(t)} style={{ ...styles.pill, ...(tier === t ? styles.pillOn : {}) }}>
-                {t !== "الكل" && TIER_STYLE[t] ? `${TIER_STYLE[t].dot} ` : ""}{t}
+                {t !== "الكل" && TIER_STYLE[t] && <span style={{ ...styles.dot, background: TIER_STYLE[t].color }} />}{t}
               </button>
             ))}
           </div>
         </div>
         <div style={styles.filterGroup}>
-          <label style={styles.flabel}>أقصى سعر: {fmt(maxPrice)} ر.س</label>
-          <input type="range" min={400000} max={3000000} step={50000} value={maxPrice}
+          <label style={styles.flabel}>أقصى سعر: {maxPrice >= MAX_PRICE ? "بدون حد" : `${fmt(maxPrice)} ر.س`}</label>
+          <input type="range" min={200000} max={MAX_PRICE} step={100000} value={maxPrice}
             onChange={(e) => setMaxPrice(+e.target.value)} style={styles.range} />
         </div>
       </div>
@@ -564,31 +587,159 @@ function PropCard({ p }) {
   const d = DISTRICTS[p.district];
   const ts = d ? TIER_STYLE[d.tier] : null;
   return (
-    <div style={{ ...styles.card, ...(p.featured ? styles.cardFeatured : {}) }}>
+    <div className="prop-card" style={{ ...styles.card, ...(p.featured ? styles.cardFeatured : {}) }}>
       <div style={styles.cardImg}>
-        {p.img}
+        <img src={typeImage(p.type)} alt={p.type} loading="lazy" style={styles.cardPhoto} />
+        <div style={styles.cardShade} />
         {ts && (
-          <span style={{ ...styles.tierBadge, color: ts.color, borderColor: ts.color + "55" }}>
-            {ts.dot} {d.tier}
+          <span style={styles.tierBadge}>
+            <span style={{ ...styles.dot, background: ts.color }} /> {d.tier}
           </span>
         )}
         {p.featured && (
-          <span style={styles.featBadge}><Star size={11} fill="#0c0a09" color="#0c0a09" /> مميّز</span>
+          <span style={styles.featBadge}><Star size={11} fill="#ffffff" color="#ffffff" /> مميّز</span>
         )}
+        <div style={styles.cardImgPrice}>{fmt(p.price)} <span style={{ fontSize: 12, fontWeight: 500 }}>ر.س</span></div>
       </div>
       <div style={styles.cardBody}>
         <div style={styles.cardTop}>
-          <span style={styles.cardType}>{p.type}</span>
+          <span style={styles.cardType}>{p.type}{p.listing ? ` · ${p.listing}` : ""}</span>
           {yield_ > 0 && <span style={styles.yieldBadge}>عائد {yield_.toFixed(1)}%</span>}
         </div>
-        <div style={styles.cardLoc}><MapPin size={13} color="#a8a29e" /> {p.district}، {p.city}</div>
+        <div style={styles.cardLoc}><MapPin size={14} color="#0f4c43" /> {p.district}، {p.city}</div>
         <div style={styles.cardRegion}>{p.region}</div>
-        <div style={styles.cardPrice}>{fmt(p.price)} <span style={styles.riyal}>ر.س</span></div>
         <div style={styles.cardMeta}>
-          <span>{p.area} م²</span>
-          {p.beds > 0 && <span>{p.beds} غرف</span>}
-          <span>{p.age === 0 ? "جديد" : `${p.age} سنوات`}</span>
-          {d && <span style={{ color: ts.color }}>↑{d.growth}%</span>}
+          <span style={styles.metaItem}><Maximize2 size={13} /> {p.area} م²</span>
+          {p.beds > 0 && <span style={styles.metaItem}><BedDouble size={13} /> {p.beds}</span>}
+          <span style={styles.metaItem}><CalendarDays size={13} /> {p.age === 0 ? "جديد" : `${p.age} س`}</span>
+          {d && <span style={{ ...styles.metaItem, color: ts.color, fontWeight: 700 }}>↑{d.growth}%</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const MAX_PRICE = 5000000;
+
+// ============================================================
+// 0) الصفحة الرئيسية
+// ============================================================
+function HomeTab({ properties = [], onSearch, go }) {
+  const [region, setRegion] = useState("الكل");
+  const [type, setType] = useState("الكل");
+  const featured = [...properties].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)).slice(0, 6);
+  const cities = new Set(properties.map((p) => p.city)).size;
+
+  const tools = [
+    { id: "advisor", icon: MessageSquare, title: "المستشار الذكي", text: "اكتب ميزانيتك وهدفك بالعربي، ويرشّح لك أنسب العقارات المتاحة." },
+    { id: "valuation", icon: TrendingUp, title: "تقييم السعر", text: "اعرف هل السعر المعروض عادل مقارنة بمتوسط الحي والمدينة." },
+    { id: "calc", icon: Calculator, title: "حاسبة العائد", text: "احسب العائد الإيجاري الصافي ومدة استرداد رأس المال." },
+    { id: "vision", icon: ScanLine, title: "تحليل الصور", text: "ارفع صورة العقار ليحلل الذكاء الاصطناعي التشطيبات والملاحظات." },
+  ];
+
+  return (
+    <div style={{ animation: "fadeUp .4s ease" }}>
+      {/* Hero */}
+      <section style={styles.hero}>
+        <img src={HERO_IMG} alt="" style={styles.heroImg} />
+        <div style={styles.heroShade} />
+        <div style={styles.heroContent}>
+          <span style={styles.heroEyebrow}><Sparkles size={14} /> منصة عقارية بالذكاء الاصطناعي</span>
+          <h1 style={styles.heroTitle}>اعثر على عقارك القادم<br />بقرار أذكى</h1>
+          <p style={styles.heroSub}>ابحث في عقارات المملكة، قيّم السعر الحقيقي، واحسب العائد قبل أن تشتري.</p>
+
+          <div style={styles.heroSearch}>
+            <div style={styles.heroField}>
+              <label style={styles.heroLabel}>المنطقة</label>
+              <select value={region} onChange={(e) => setRegion(e.target.value)} style={styles.heroSelect}>
+                <option value="الكل">كل المناطق</option>
+                {REGION_LIST.map((r) => <option key={r} value={r}>{r}</option>)}
+              </select>
+            </div>
+            <div style={styles.heroDivider} className="hide-sm" />
+            <div style={styles.heroField}>
+              <label style={styles.heroLabel}>نوع العقار</label>
+              <select value={type} onChange={(e) => setType(e.target.value)} style={styles.heroSelect}>
+                <option value="الكل">كل الأنواع</option>
+                {TYPE_GALLERY.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+            <button style={styles.heroBtn} onClick={() => onSearch({ region, type })}>
+              <Search size={18} /> ابحث
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <div style={styles.statsBar}>
+        <div style={styles.statsItem}><b style={styles.statsNum}>{fmt(properties.length)}</b><span>عقار منشور</span></div>
+        <div style={styles.statsItem}><b style={styles.statsNum}>{fmt(cities || 0)}</b><span>مدينة</span></div>
+        <div style={styles.statsItem}><b style={styles.statsNum}>١٣</b><span>منطقة مغطاة</span></div>
+        <div style={styles.statsItem}><b style={styles.statsNum}>٠٫٧٥٪</b><span>عمولة بعد البيع فقط</span></div>
+      </div>
+
+      <div style={styles.section}>
+        {/* Featured */}
+        <div style={styles.sectionHead}>
+          <div>
+            <h2 style={styles.sectionTitle}>عقارات مختارة</h2>
+            <p style={styles.sectionSub}>أحدث الإعلانات المعتمدة على المنصة</p>
+          </div>
+          <button style={styles.linkBtn} onClick={() => onSearch({})}>عرض الكل <ArrowLeft size={16} /></button>
+        </div>
+        <div style={styles.grid}>
+          {featured.map((p) => <PropCard key={p.id} p={p} />)}
+        </div>
+        {featured.length === 0 && <div style={styles.noResults}>لا توجد عقارات منشورة حاليًا.</div>}
+
+        {/* Browse by type */}
+        <div style={{ ...styles.sectionHead, marginTop: 48 }}>
+          <div>
+            <h2 style={styles.sectionTitle}>تصفّح حسب النوع</h2>
+            <p style={styles.sectionSub}>من الشقق والفلل إلى الأراضي والمستودعات</p>
+          </div>
+        </div>
+        <div style={styles.typeGrid}>
+          {TYPE_GALLERY.map((t) => (
+            <button key={t} className="type-tile" style={styles.typeTile} onClick={() => onSearch({ type: t })}>
+              <img src={typeImage(t)} alt={t} loading="lazy" style={styles.typeImg} />
+              <div style={styles.typeShade} />
+              <span style={styles.typeLabel}>{t}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Tools */}
+        <div style={{ ...styles.sectionHead, marginTop: 48 }}>
+          <div>
+            <h2 style={styles.sectionTitle}>أدوات ذكية لقرار أوضح</h2>
+            <p style={styles.sectionSub}>مدعومة بنموذج Claude من Anthropic</p>
+          </div>
+        </div>
+        <div style={styles.toolGrid}>
+          {tools.map((t) => {
+            const Icon = t.icon;
+            return (
+              <button key={t.id} className="tool-card" style={styles.toolCard} onClick={() => go(t.id)}>
+                <span style={styles.toolIcon}><Icon size={22} /></span>
+                <span style={styles.toolTitle}>{t.title}</span>
+                <span style={styles.toolText}>{t.text}</span>
+                <span style={styles.toolLink}>جرّبها <ArrowLeft size={14} /></span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* CTA */}
+        <div style={styles.cta}>
+          <img src={typeImage("فيلا", "full")} alt="" style={styles.ctaImg} />
+          <div style={styles.ctaShade} />
+          <div style={styles.ctaContent}>
+            <h2 style={styles.ctaTitle}>عندك عقار للبيع أو الإيجار؟</h2>
+            <p style={styles.ctaText}>أضف إعلانك مجانًا خلال دقائق، ودع الذكاء الاصطناعي يكتب وصفه. لا عمولة إلا بعد إتمام البيع.</p>
+            <button style={styles.ctaBtn} onClick={() => go("add")}><PlusCircle size={18} /> أضف عقارك الآن</button>
+          </div>
         </div>
       </div>
     </div>
@@ -673,7 +824,7 @@ function Valuation() {
           </div>
           <div style={{ ...styles.verdict, background: result.diffPct > 5 ? "rgba(220,38,38,.12)" : result.diffPct < -5 ? "rgba(22,163,74,.12)" : "rgba(212,164,55,.12)" }}>
             {result.diffPct > 5 ? <ArrowUpRight size={18} color="#dc2626" /> : <ArrowDownRight size={18} color="#16a34a" />}
-            <span style={{ color: result.diffPct > 5 ? "#dc2626" : result.diffPct < -5 ? "#16a34a" : "#d4a437", fontWeight: 700 }}>
+            <span style={{ color: result.diffPct > 5 ? "#dc2626" : result.diffPct < -5 ? "#16a34a" : "#a8792c", fontWeight: 700 }}>
               {result.diffPct > 5 ? `أعلى من السوق بـ ${result.diffPct.toFixed(0)}%` :
                 result.diffPct < -5 ? `أقل من السوق بـ ${Math.abs(result.diffPct).toFixed(0)}% — فرصة` :
                   "قريب من القيمة العادلة"}
@@ -684,14 +835,14 @@ function Valuation() {
             <div style={styles.scoreBarBg}>
               <div style={{ ...styles.scoreBarFill, width: `${result.invScore}%` }} />
             </div>
-            <div style={styles.scoreNum}>{result.invScore}<span style={{ fontSize: 14, color: "#a8a29e" }}>/100</span></div>
+            <div style={styles.scoreNum}>{result.invScore}<span style={{ fontSize: 14, color: "#6b6658" }}>/100</span></div>
           </div>
           {result.classified && result.tier && TIER_STYLE[result.tier] && (
             <div style={styles.tierRow}>
               <span style={{ ...styles.tierTag, color: TIER_STYLE[result.tier].color, borderColor: TIER_STYLE[result.tier].color + "55" }}>
-                {TIER_STYLE[result.tier].dot} حي {result.tier}
+                <span style={{ ...styles.dot, background: TIER_STYLE[result.tier].color }} /> حي {result.tier}
               </span>
-              <span style={{ fontSize: 12.5, color: "#a8a29e" }}>نمو متوقع ~{result.growth}% سنويًا · {TIER_STYLE[result.tier].note}</span>
+              <span style={{ fontSize: 12.5, color: "#6b6658" }}>نمو متوقع ~{result.growth}% سنويًا · {TIER_STYLE[result.tier].note}</span>
             </div>
           )}
           {!result.classified && (
@@ -795,9 +946,9 @@ function VisionTab() {
         <h3 style={styles.formTitle}>تحليل صورة العقار بالذكاء الاصطناعي</h3>
         {!img ? (
           <button style={styles.uploadBox} onClick={() => fileRef.current?.click()}>
-            <Upload size={28} color="#d4a437" />
+            <Upload size={28} color="#a8792c" />
             <span>ارفع صورة العقار</span>
-            <small style={{ color: "#78716c" }}>الواجهة، المجلس، المطبخ… أي صورة</small>
+            <small style={{ color: "#8a8475" }}>الواجهة، المجلس، المطبخ… أي صورة</small>
           </button>
         ) : (
           <div style={styles.imgPreviewWrap}>
@@ -816,7 +967,7 @@ function VisionTab() {
       {analysis && (
         <div style={styles.resultCard}>
           <div style={{ ...styles.cardTop, marginBottom: 10 }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 6, color: "#d4a437", fontWeight: 700 }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 6, color: "#a8792c", fontWeight: 700 }}>
               <BarChart3 size={16} /> نتيجة التحليل
             </span>
           </div>
@@ -922,7 +1073,7 @@ function AddProperty({ onAdd, onDone, bankAccounts = [] }) {
     return (
       <div style={styles.pad}>
         <div style={styles.successCard}>
-          <div style={styles.successIcon}><Check size={30} color="#0c0a09" /></div>
+          <div style={styles.successIcon}><Check size={30} color="#ffffff" /></div>
           <h3 style={styles.successTitle}>تم استلام إعلانك</h3>
           <p style={styles.successText}>
             عقارك الآن قيد المراجعة من فريق الإدارة. سيظهر في نتائج البحث بمجرد الموافقة عليه.
@@ -1029,12 +1180,12 @@ function AddProperty({ onAdd, onDone, bankAccounts = [] }) {
         {/* إقرار عمولة عقار AI */}
         <div style={styles.pledgeBox}>
           <div style={styles.pledgeHead}>
-            <ShieldCheck size={17} color="#d4a437" />
+            <ShieldCheck size={17} color="#a8792c" />
             <span>إقرار وتعهّد عمولة عقار AI</span>
           </div>
           <div style={styles.pledgeBody}>
             أقرّ بأنني المالك أو المفوّض بعرض هذا العقار، وأن جميع البيانات صحيحة.
-            وأتعهّد بسداد عمولة منصة عقار AI البالغة <strong style={{ color: "#d4a437" }}>0.75%</strong> من قيمة البيع،
+            وأتعهّد بسداد عمولة منصة عقار AI البالغة <strong style={{ color: "#a8792c" }}>0.75%</strong> من قيمة البيع،
             وتُستحق <strong>بعد إتمام عملية البيع فعليًا</strong> — لا قبل ذلك، ولا عند نشر الإعلان.
           </div>
           {price ? (
@@ -1048,7 +1199,7 @@ function AddProperty({ onAdd, onDone, bankAccounts = [] }) {
           <label style={styles.agreeRow}>
             <button type="button" onClick={() => setAgreed(!agreed)}
               style={{ ...styles.checkbox, ...(agreed ? styles.checkboxOn : {}) }}>
-              {agreed && <Check size={14} color="#0c0a09" strokeWidth={3} />}
+              {agreed && <Check size={14} color="#ffffff" strokeWidth={3} />}
             </button>
             <span>قرأت الإقرار وأوافق على التعهّد بسداد العمولة بعد إتمام البيع.</span>
           </label>
@@ -1140,7 +1291,7 @@ function AdminLogin() {
   return (
     <div style={styles.pad}>
       <div style={styles.loginCard}>
-        <div style={styles.loginIcon}><ShieldCheck size={30} color="#d4a437" /></div>
+        <div style={styles.loginIcon}><ShieldCheck size={30} color="#a8792c" /></div>
         <h3 style={styles.loginTitle}>دخول لوحة الإدارة</h3>
         <p style={styles.loginSub}>هذه المنطقة مخصّصة لإدارة عقار AI فقط.</p>
         <input
@@ -1184,7 +1335,7 @@ function AdminPanel({ properties, setStatus, toggleFeatured, removeProperty, onL
   return (
     <div style={styles.pad}>
       <div style={styles.adminHead}>
-        <ShieldCheck size={20} color="#d4a437" />
+        <ShieldCheck size={20} color="#a8792c" />
         <h3 style={{ ...styles.formTitle, margin: 0, flex: 1 }}>إدارة الإعلانات</h3>
         <button style={styles.logoutBtn} onClick={onLogout}>خروج</button>
       </div>
@@ -1208,11 +1359,11 @@ function AdminPanel({ properties, setStatus, toggleFeatured, removeProperty, onL
       <div style={styles.adminList}>
         {list.map((p) => (
           <div key={p.id} style={styles.adminRow}>
-            <div style={styles.adminRowImg}>{p.img}</div>
+            <img src={typeImage(p.type)} alt={p.type} style={styles.adminRowImg} />
             <div style={styles.adminRowBody}>
               <div style={styles.adminRowTop}>
                 <span style={styles.adminRowTitle}>{p.type} · {p.listing || "بيع"} · {p.district}</span>
-                {p.featured && <Star size={13} fill="#d4a437" color="#d4a437" />}
+                {p.featured && <Star size={13} fill="#a8792c" color="#a8792c" />}
               </div>
               <div style={styles.adminRowMeta}>{p.region} — {p.city} · {fmt(p.price)} ر.س · {p.area}م²{p.phone ? ` · ${p.phone}` : ""}</div>
               {p.commission > 0 && (
@@ -1236,7 +1387,7 @@ function AdminPanel({ properties, setStatus, toggleFeatured, removeProperty, onL
                 </button>
               )}
               <button style={{ ...styles.actBtn, ...(p.featured ? styles.actStarOn : styles.actStar) }} onClick={() => toggleFeatured(p.id)} title="تمييز">
-                <Star size={16} fill={p.featured ? "#0c0a09" : "none"} />
+                <Star size={16} fill={p.featured ? "#ffffff" : "none"} />
               </button>
               <button style={{ ...styles.actBtn, ...styles.actDelete }} onClick={() => removeProperty(p.id)} title="حذف">
                 <Trash2 size={16} />
@@ -1263,7 +1414,7 @@ function Stat({ label, value, accent }) {
   return (
     <div style={{ ...styles.stat, ...(accent ? styles.statAccent : {}) }}>
       <div style={styles.statLabel}>{label}</div>
-      <div style={{ ...styles.statValue, ...(accent ? { color: "#d4a437" } : {}) }}>{value}</div>
+      <div style={{ ...styles.statValue, ...(accent ? { color: "#a8792c" } : {}) }}>{value}</div>
     </div>
   );
 }
@@ -1271,226 +1422,303 @@ function Stat({ label, value, accent }) {
 // ============================================================
 // التصميم
 // ============================================================
+// ألوان الهوية: رمل فاتح + أخضر زمردي عميق + ذهبي
+const C = {
+  bg: "#f6f2ea", surface: "#ffffff", surface2: "#fbf8f2", border: "#e8e0d1", borderStrong: "#d9cdb6",
+  ink: "#13201d", text: "#2b3532", muted: "#6b6658", subtle: "#8a8475",
+  primary: "#0f4c43", primaryDark: "#0b3a33", primarySoft: "#e6f0ec",
+  gold: "#a8792c", goldLight: "#d9b26a", goldSoft: "#f6ecd8",
+  success: "#15803d", successSoft: "#e7f5ec", danger: "#b91c1c", dangerSoft: "#fdecec",
+};
+const SHADOW = "0 1px 2px rgba(19,32,29,.05), 0 8px 24px -12px rgba(19,32,29,.18)";
+const SHADOW_LG = "0 2px 4px rgba(19,32,29,.06), 0 24px 48px -20px rgba(19,32,29,.30)";
+
 const globalCSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@600;700;800;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap');
   * { box-sizing: border-box; }
-  body, input, select, textarea, button { font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif; }
-  h1, h2, h3, .display { font-family: 'Cairo', 'Tajawal', sans-serif; letter-spacing: -0.02em; }
+  html { scroll-behavior: smooth; }
+  body { background: ${C.bg}; -webkit-font-smoothing: antialiased; }
+  body, input, select, textarea, button { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif; }
+  h1, h2, h3, .display { font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; letter-spacing: -0.01em; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   .spin { animation: spin 1s linear infinite; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb { background: ${C.borderStrong}; border-radius: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  input[type=range]{ accent-color:#d4a437; }
-  button { font-family: inherit; cursor: pointer; transition: all .15s ease; }
-  input, select, textarea { font-family: inherit; }
-  input:focus, select:focus, textarea:focus { border-color: #d4a437 !important; }
-  ::selection { background: #d4a43744; }
-  ::placeholder { color: #57534e; }
-  @media (max-width: 560px) {
-    .tablabel { display:none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  input[type=range]{ accent-color: ${C.primary}; }
+  button { font-family: inherit; cursor: pointer; transition: all .18s ease; }
+  button:disabled { cursor: not-allowed; }
+  input, select, textarea { font-family: inherit; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { border-color: ${C.primary} !important; box-shadow: 0 0 0 3px ${C.primarySoft}; }
+  select:disabled { opacity: .55; }
+  ::selection { background: ${C.goldSoft}; }
+  ::placeholder { color: ${C.subtle}; }
+  .tab-btn:hover { color: ${C.ink} !important; background: ${C.surface2}; }
+  .prop-card:hover { transform: translateY(-3px); box-shadow: ${SHADOW_LG} !important; }
+  .prop-card:hover img { transform: scale(1.04); }
+  .type-tile:hover img { transform: scale(1.07); }
+  .tool-card:hover { border-color: ${C.primary} !important; transform: translateY(-2px); box-shadow: ${SHADOW_LG} !important; }
+  @media (max-width: 640px) {
+    .hide-sm { display: none !important; }
   }
 `;
 
 const styles = {
   app: {
-    fontFamily: "'Tajawal', 'Segoe UI', system-ui, sans-serif",
-    background: "radial-gradient(circle at 80% -10%, #1c1917 0%, #0c0a09 55%)",
-    minHeight: "100vh", color: "#f5f5f4", display: "flex", flexDirection: "column",
+    fontFamily: "'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif",
+    background: C.bg, minHeight: "100vh", color: C.text, display: "flex", flexDirection: "column",
   },
   header: {
-    display: "flex", justifyContent: "space-between", alignItems: "center",
-    padding: "16px 20px", borderBottom: "1px solid #292524",
+    position: "sticky", top: 0, zIndex: 30, background: "rgba(255,255,255,.88)",
+    backdropFilter: "saturate(180%) blur(14px)", WebkitBackdropFilter: "saturate(180%) blur(14px)",
+    borderBottom: `1px solid ${C.border}`,
   },
-  brand: { display: "flex", alignItems: "center", gap: 13 },
-  brandName: { fontFamily: "'Cairo', sans-serif", fontSize: 22, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em" },
-  brandTag: { fontSize: 11.5, color: "#a8a29e", marginTop: 4, letterSpacing: "0.01em" },
-  headerBadge: {
-    display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#d6d3d1",
-    background: "#1c1917", border: "1px solid #292524", padding: "6px 11px", borderRadius: 20,
+  headerInner: { maxWidth: 1180, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 20px 6px" },
+  brand: { display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", padding: 0, textAlign: "right", color: C.ink },
+  brandName: { fontFamily: "'Readex Pro', sans-serif", fontSize: 21, fontWeight: 700, lineHeight: 1, color: C.ink },
+  brandTag: { fontSize: 12, color: C.muted, marginTop: 5 },
+  headerCta: {
+    display: "flex", alignItems: "center", gap: 7, background: C.primary, color: "#fff", border: "none",
+    borderRadius: 12, padding: "10px 16px", fontSize: 14, fontWeight: 600, boxShadow: SHADOW,
   },
-  tabs: {
-    display: "flex", gap: 4, padding: "10px 14px", borderBottom: "1px solid #292524",
-    overflowX: "auto", background: "rgba(12,10,9,.6)",
-  },
+  headerBadge: { display: "none" },
+  tabs: { display: "flex", gap: 2, padding: "4px 14px 0", overflowX: "auto", maxWidth: 1180, margin: "0 auto" },
   tab: {
-    display: "flex", alignItems: "center", gap: 7, padding: "9px 14px",
-    background: "transparent", border: "none", color: "#a8a29e",
-    fontSize: 13.5, fontWeight: 600, borderRadius: 9, whiteSpace: "nowrap",
-    transition: "all .15s",
+    display: "flex", alignItems: "center", gap: 7, padding: "11px 14px 12px",
+    background: "transparent", border: "none", borderBottom: "2.5px solid transparent", color: C.muted,
+    fontSize: 14, fontWeight: 500, whiteSpace: "nowrap", borderRadius: "10px 10px 0 0",
   },
-  tabActive: { background: "#1c1917", color: "#f5f5f4", border: "1px solid #d4a437" },
-  main: { flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" },
-  pad: { padding: 20, maxWidth: 720, margin: "0 auto", width: "100%", animation: "fadeUp .35s ease" },
-  footer: { padding: "12px 18px", fontSize: 11, color: "#57534e", textAlign: "center", borderTop: "1px solid #1c1917" },
+  tabActive: { color: C.primary, borderBottom: `2.5px solid ${C.primary}`, fontWeight: 700 },
+  main: { flex: 1, display: "flex", flexDirection: "column" },
+  pad: { padding: "28px 20px 40px", maxWidth: 760, margin: "0 auto", width: "100%", animation: "fadeUp .35s ease" },
+  footer: { marginTop: 40, borderTop: `1px solid ${C.border}`, background: C.surface, fontSize: 12.5, color: C.muted },
+  footerInner: { maxWidth: 1180, margin: "0 auto", padding: "20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" },
+
+  // Page heads
+  pageHead: { marginBottom: 18 },
+  pageTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 26, fontWeight: 700, color: C.ink, margin: "0 0 6px" },
+  pageSub: { fontSize: 14.5, color: C.muted, margin: 0, lineHeight: 1.7 },
+
+  // Home / Hero
+  hero: { position: "relative", minHeight: 560, display: "flex", alignItems: "flex-end", overflow: "hidden" },
+  heroImg: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
+  heroShade: { position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,28,24,.15) 0%, rgba(8,28,24,.35) 40%, rgba(8,28,24,.88) 100%)" },
+  heroContent: { position: "relative", width: "100%", maxWidth: 1180, margin: "0 auto", padding: "120px 20px 48px", color: "#fff" },
+  heroEyebrow: { display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600, background: "rgba(255,255,255,.14)", border: "1px solid rgba(255,255,255,.25)", backdropFilter: "blur(8px)", padding: "7px 13px", borderRadius: 30, marginBottom: 18, color: "#f6ecd8" },
+  heroTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: "clamp(34px, 6vw, 58px)", fontWeight: 700, lineHeight: 1.2, margin: "0 0 14px", color: "#fff", textShadow: "0 2px 24px rgba(0,0,0,.25)" },
+  heroSub: { fontSize: "clamp(15px, 2vw, 18px)", lineHeight: 1.8, color: "rgba(255,255,255,.88)", margin: "0 0 28px", maxWidth: 560 },
+  heroSearch: { display: "flex", alignItems: "stretch", gap: 10, background: "#fff", borderRadius: 18, padding: 10, boxShadow: "0 30px 60px -20px rgba(0,0,0,.45)", maxWidth: 760, flexWrap: "wrap" },
+  heroField: { flex: "1 1 180px", display: "flex", flexDirection: "column", gap: 2, padding: "6px 12px" },
+  heroLabel: { fontSize: 12, fontWeight: 600, color: C.muted },
+  heroSelect: { border: "none", background: "transparent", fontSize: 16, fontWeight: 600, color: C.ink, padding: "4px 0", outline: "none", boxShadow: "none" },
+  heroDivider: { width: 1, background: C.border, margin: "8px 0" },
+  heroBtn: { flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: C.primary, color: "#fff", border: "none", borderRadius: 13, padding: "14px 28px", fontSize: 16, fontWeight: 700, minWidth: 130 },
+
+  statsBar: { maxWidth: 1180, margin: "-1px auto 0", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", background: C.surface, borderBottom: `1px solid ${C.border}`, width: "100%" },
+  statsItem: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "22px 10px", fontSize: 13, color: C.muted, borderInlineStart: `1px solid ${C.border}` },
+  statsNum: { fontFamily: "'Readex Pro', sans-serif", fontSize: 26, fontWeight: 700, color: C.primary },
+
+  section: { maxWidth: 1180, margin: "0 auto", padding: "48px 20px 20px", width: "100%" },
+  sectionHead: { display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, marginBottom: 20 },
+  sectionTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 26, fontWeight: 700, color: C.ink, margin: "0 0 6px" },
+  sectionSub: { fontSize: 14.5, color: C.muted, margin: 0 },
+  linkBtn: { display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: C.primary, fontWeight: 700, fontSize: 14.5, padding: 6, whiteSpace: "nowrap" },
+
+  typeGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12 },
+  typeTile: { position: "relative", height: 130, borderRadius: 16, overflow: "hidden", border: "none", padding: 0, background: C.border, boxShadow: SHADOW },
+  typeImg: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transition: "transform .5s ease" },
+  typeShade: { position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,28,24,0) 35%, rgba(8,28,24,.8) 100%)" },
+  typeLabel: { position: "absolute", bottom: 12, right: 14, color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: "'Readex Pro', sans-serif" },
+
+  toolGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 14 },
+  toolCard: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "right", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: 22, boxShadow: SHADOW, color: C.text },
+  toolIcon: { width: 48, height: 48, borderRadius: 14, background: C.primarySoft, color: C.primary, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  toolTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 17.5, fontWeight: 700, color: C.ink },
+  toolText: { fontSize: 14, lineHeight: 1.75, color: C.muted, flex: 1 },
+  toolLink: { display: "flex", alignItems: "center", gap: 5, fontSize: 13.5, fontWeight: 700, color: C.primary, marginTop: 6 },
+
+  cta: { position: "relative", marginTop: 52, borderRadius: 24, overflow: "hidden", minHeight: 280, display: "flex", alignItems: "center", boxShadow: SHADOW_LG },
+  ctaImg: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
+  ctaShade: { position: "absolute", inset: 0, background: "linear-gradient(270deg, rgba(11,58,51,.96) 0%, rgba(11,58,51,.85) 45%, rgba(11,58,51,.25) 100%)" },
+  ctaContent: { position: "relative", padding: "40px 32px", maxWidth: 520, color: "#fff" },
+  ctaTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 28, fontWeight: 700, margin: "0 0 10px", color: "#fff" },
+  ctaText: { fontSize: 15, lineHeight: 1.8, color: "rgba(255,255,255,.85)", margin: "0 0 22px" },
+  ctaBtn: { display: "inline-flex", alignItems: "center", gap: 8, background: `linear-gradient(135deg, ${C.goldLight}, ${C.gold})`, color: "#1b1405", border: "none", borderRadius: 13, padding: "13px 24px", fontSize: 15.5, fontWeight: 700 },
 
   // Advisor
-  advisorWrap: { display: "flex", flexDirection: "column", flex: 1, maxWidth: 720, margin: "0 auto", width: "100%", minHeight: 0 },
-  chatScroll: { flex: 1, overflowY: "auto", padding: 18, display: "flex", flexDirection: "column", gap: 12 },
-  emptyChat: { margin: "auto", textAlign: "center", maxWidth: 440 },
-  emptyIcon: { width: 60, height: 60, borderRadius: 16, background: "#1c1917", border: "1px solid #292524", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" },
-  emptyTitle: { fontFamily: "'Cairo', sans-serif", fontSize: 22, fontWeight: 800, margin: "0 0 8px", letterSpacing: "-0.02em" },
-  emptySub: { fontSize: 14, color: "#a8a29e", margin: "0 0 20px", lineHeight: 1.6 },
-  chips: { display: "flex", flexDirection: "column", gap: 8 },
-  chip: { textAlign: "right", padding: "12px 14px", background: "#1c1917", border: "1px solid #292524", borderRadius: 11, color: "#d6d3d1", fontSize: 13.5, transition: "all .15s" },
+  advisorWrap: { display: "flex", flexDirection: "column", flex: 1, maxWidth: 820, margin: "0 auto", width: "100%", minHeight: "calc(100vh - 140px)", padding: "0 0 10px" },
+  chatScroll: { flex: 1, overflowY: "auto", padding: "26px 20px", display: "flex", flexDirection: "column", gap: 14 },
+  emptyChat: { margin: "auto", textAlign: "center", maxWidth: 520 },
+  emptyIcon: { width: 68, height: 68, borderRadius: 20, background: C.primary, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px", boxShadow: SHADOW_LG },
+  emptyTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 25, fontWeight: 700, margin: "0 0 10px", color: C.ink },
+  emptySub: { fontSize: 15, color: C.muted, margin: "0 0 24px", lineHeight: 1.8 },
+  chips: { display: "flex", flexDirection: "column", gap: 9 },
+  chip: { textAlign: "right", padding: "14px 16px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, color: C.text, fontSize: 14.5, boxShadow: SHADOW },
   bubbleRow: { display: "flex" },
-  bubble: { maxWidth: "82%", padding: "11px 15px", borderRadius: 15, fontSize: 14.5, lineHeight: 1.7, whiteSpace: "pre-wrap" },
-  bubbleUser: { background: "#292524", color: "#f5f5f4", borderTopRightRadius: 4 },
-  bubbleAI: { background: "linear-gradient(135deg,#1c1917,#231f1c)", border: "1px solid #d4a43733", color: "#f5f5f4", borderTopLeftRadius: 4 },
-  inputBar: { display: "flex", gap: 9, padding: 14, borderTop: "1px solid #292524" },
-  input: { flex: 1, background: "#1c1917", border: "1px solid #292524", borderRadius: 12, padding: "13px 15px", color: "#f5f5f4", fontSize: 14.5, outline: "none" },
-  sendBtn: { width: 48, background: "linear-gradient(135deg,#e9c46a,#d4a437)", border: "none", borderRadius: 12, color: "#0c0a09", display: "flex", alignItems: "center", justifyContent: "center" },
+  bubble: { maxWidth: "84%", padding: "13px 17px", borderRadius: 18, fontSize: 15, lineHeight: 1.85, whiteSpace: "pre-wrap" },
+  bubbleUser: { background: C.primary, color: "#fff", borderTopRightRadius: 6 },
+  bubbleAI: { background: C.surface, border: `1px solid ${C.border}`, color: C.text, borderTopLeftRadius: 6, boxShadow: SHADOW },
+  inputBar: { display: "flex", gap: 10, padding: 10, margin: "0 16px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, boxShadow: SHADOW_LG, position: "sticky", bottom: 12 },
+  input: { flex: 1, background: "transparent", border: "none", borderRadius: 12, padding: "12px 10px", color: C.ink, fontSize: 15.5, outline: "none", boxShadow: "none" },
+  sendBtn: { width: 50, background: C.primary, border: "none", borderRadius: 13, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" },
 
   // Search
-  filters: { display: "flex", flexDirection: "column", gap: 16, marginBottom: 18 },
-  filterGroup: { display: "flex", flexDirection: "column", gap: 8 },
-  flabel: { fontSize: 12.5, color: "#a8a29e", fontWeight: 600 },
-  pills: { display: "flex", gap: 7, flexWrap: "wrap" },
-  pill: { padding: "7px 14px", background: "#1c1917", border: "1px solid #292524", borderRadius: 20, color: "#d6d3d1", fontSize: 13 },
-  pillOn: { background: "#d4a437", color: "#0c0a09", border: "1px solid #d4a437", fontWeight: 700 },
+  filters: { display: "flex", flexDirection: "column", gap: 18, marginBottom: 20 },
+  filterGroup: { display: "flex", flexDirection: "column", gap: 9 },
+  flabel: { fontSize: 13, color: C.muted, fontWeight: 600 },
+  pills: { display: "flex", gap: 8, flexWrap: "wrap" },
+  pill: { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 15px", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 30, color: C.text, fontSize: 13.5, fontWeight: 500 },
+  pillOn: { background: C.primary, color: "#fff", border: `1px solid ${C.primary}`, fontWeight: 700 },
+  dot: { display: "inline-block", width: 8, height: 8, borderRadius: "50%", flexShrink: 0 },
   range: { width: "100%" },
-  count: { fontSize: 13, color: "#a8a29e", marginBottom: 12 },
-  noResults: { textAlign: "center", color: "#78716c", fontSize: 14, padding: "28px 0", lineHeight: 1.7 },
-  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 13 },
-  card: { background: "#1c1917", border: "1px solid #292524", borderRadius: 14, overflow: "hidden", transition: "all .15s" },
-  cardImg: { position: "relative", height: 96, background: "linear-gradient(135deg,#231f1c,#1c1917)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 42 },
-  tierBadge: { position: "absolute", top: 8, right: 8, fontSize: 10.5, fontWeight: 700, background: "rgba(12,10,9,.78)", border: "1px solid", borderRadius: 6, padding: "3px 7px" },
-  cardBody: { padding: 13 },
-  cardTop: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  cardType: { fontSize: 11.5, background: "#292524", padding: "3px 9px", borderRadius: 6, color: "#d6d3d1" },
-  yieldBadge: { fontSize: 11.5, background: "rgba(22,163,74,.15)", color: "#4ade80", padding: "3px 9px", borderRadius: 6, fontWeight: 700 },
-  cardLoc: { display: "flex", alignItems: "center", gap: 4, fontSize: 12.5, color: "#a8a29e", marginBottom: 8 },
+  count: { fontSize: 14, color: C.muted, marginBottom: 14, fontWeight: 600 },
+  noResults: { textAlign: "center", color: C.muted, fontSize: 14.5, padding: "36px 16px", lineHeight: 1.8, background: C.surface, border: `1px dashed ${C.borderStrong}`, borderRadius: 16 },
+  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: 18 },
+  card: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, overflow: "hidden", transition: "all .22s ease", boxShadow: SHADOW },
+  cardImg: { position: "relative", height: 190, background: C.border, overflow: "hidden" },
+  cardPhoto: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transition: "transform .5s ease" },
+  cardShade: { position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,28,24,0) 45%, rgba(8,28,24,.75) 100%)" },
+  cardImgPrice: { position: "absolute", bottom: 12, right: 14, color: "#fff", fontSize: 21, fontWeight: 700, fontFamily: "'Readex Pro', sans-serif", textShadow: "0 1px 10px rgba(0,0,0,.3)" },
+  tierBadge: { position: "absolute", top: 12, right: 12, display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, background: "rgba(255,255,255,.94)", color: C.ink, borderRadius: 30, padding: "5px 11px" },
+  cardBody: { padding: "14px 16px 16px" },
+  cardTop: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
+  cardType: { fontSize: 12.5, background: C.primarySoft, color: C.primary, padding: "4px 10px", borderRadius: 8, fontWeight: 700 },
+  yieldBadge: { fontSize: 12.5, background: C.successSoft, color: C.success, padding: "4px 10px", borderRadius: 8, fontWeight: 700 },
+  cardLoc: { display: "flex", alignItems: "center", gap: 5, fontSize: 15, color: C.ink, fontWeight: 600, marginBottom: 3 },
   cardPrice: { fontSize: 19, fontWeight: 800, marginBottom: 8 },
-  riyal: { fontSize: 12, color: "#a8a29e", fontWeight: 400 },
-  cardMeta: { display: "flex", gap: 12, fontSize: 12, color: "#78716c" },
+  riyal: { fontSize: 12, color: C.muted, fontWeight: 400 },
+  cardMeta: { display: "flex", gap: 14, fontSize: 12.5, color: C.muted, paddingTop: 12, borderTop: `1px solid ${C.border}`, flexWrap: "wrap" },
+  metaItem: { display: "inline-flex", alignItems: "center", gap: 5 },
 
   // Forms
-  formCard: { background: "#1c1917", border: "1px solid #292524", borderRadius: 16, padding: 20, marginBottom: 16 },
-  formTitle: { fontFamily: "'Cairo', sans-serif", fontSize: 18, fontWeight: 800, margin: "0 0 18px", letterSpacing: "-0.01em" },
-  field: { marginBottom: 14, display: "flex", flexDirection: "column", gap: 7 },
-  numInput: { background: "#0c0a09", border: "1px solid #292524", borderRadius: 10, padding: "11px 13px", color: "#f5f5f4", fontSize: 15, outline: "none" },
-  select: { background: "#0c0a09", border: "1px solid #292524", borderRadius: 10, padding: "11px 13px", color: "#f5f5f4", fontSize: 15, outline: "none" },
-  primaryBtn: { width: "100%", marginTop: 6, padding: "13px", background: "linear-gradient(135deg,#e9c46a,#d4a437)", border: "none", borderRadius: 11, color: "#0c0a09", fontSize: 15, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 },
+  formCard: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: 24, marginBottom: 18, boxShadow: SHADOW },
+  formTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 21, fontWeight: 700, margin: "0 0 20px", color: C.ink },
+  field: { marginBottom: 15, display: "flex", flexDirection: "column", gap: 7 },
+  numInput: { background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", color: C.ink, fontSize: 15, outline: "none" },
+  select: { background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", color: C.ink, fontSize: 15, outline: "none" },
+  primaryBtn: { width: "100%", marginTop: 8, padding: "14px", background: C.primary, border: "none", borderRadius: 13, color: "#fff", fontSize: 15.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: SHADOW },
 
-  resultCard: { background: "linear-gradient(135deg,#1c1917,#231f1c)", border: "1px solid #d4a43733", borderRadius: 16, padding: 20 },
-  resRow: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 13 },
-  resLabel: { fontSize: 13.5, color: "#a8a29e" },
-  resBig: { fontSize: 22, fontWeight: 800, color: "#d4a437" },
-  resMid: { fontSize: 17, fontWeight: 700 },
-  verdict: { display: "flex", alignItems: "center", gap: 8, padding: "11px 14px", borderRadius: 11, fontSize: 14, marginBottom: 16 },
+  resultCard: { background: C.surface, border: `1px solid ${C.border}`, borderTop: `4px solid ${C.gold}`, borderRadius: 20, padding: 24, boxShadow: SHADOW_LG, animation: "fadeUp .35s ease" },
+  resRow: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
+  resLabel: { fontSize: 14, color: C.muted },
+  resBig: { fontSize: 25, fontWeight: 800, color: C.primary, fontFamily: "'Readex Pro', sans-serif" },
+  resMid: { fontSize: 18, fontWeight: 700, color: C.ink },
+  verdict: { display: "flex", alignItems: "center", gap: 8, padding: "12px 15px", borderRadius: 13, fontSize: 14.5, marginBottom: 18 },
   scoreWrap: { marginTop: 4 },
-  scoreLabel: { fontSize: 13, color: "#a8a29e", marginBottom: 8 },
-  scoreBarBg: { height: 10, background: "#0c0a09", borderRadius: 6, overflow: "hidden", marginBottom: 8 },
-  scoreBarFill: { height: "100%", background: "linear-gradient(90deg,#d4a437,#e9c46a)", borderRadius: 6, transition: "width .6s" },
-  scoreNum: { fontSize: 24, fontWeight: 800, textAlign: "left" },
-  tierRow: { marginTop: 16, paddingTop: 14, borderTop: "1px solid #292524", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" },
-  tierTag: { fontSize: 12.5, fontWeight: 700, background: "rgba(12,10,9,.5)", border: "1px solid", borderRadius: 7, padding: "5px 10px", whiteSpace: "nowrap" },
-  estNote: { marginTop: 14, paddingTop: 13, borderTop: "1px solid #292524", fontSize: 12.5, color: "#a8a29e", lineHeight: 1.6 },
+  scoreLabel: { fontSize: 13.5, color: C.muted, marginBottom: 9 },
+  scoreBarBg: { height: 10, background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 6, overflow: "hidden", marginBottom: 8 },
+  scoreBarFill: { height: "100%", background: `linear-gradient(90deg, ${C.primary}, #1d7a6a)`, borderRadius: 6, transition: "width .6s" },
+  scoreNum: { fontSize: 28, fontWeight: 800, textAlign: "left", color: C.ink, fontFamily: "'Readex Pro', sans-serif" },
+  tierRow: { marginTop: 16, paddingTop: 14, borderTop: `1px solid ${C.border}`, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" },
+  tierTag: { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, background: C.surface2, border: "1px solid", borderRadius: 30, padding: "5px 12px", whiteSpace: "nowrap" },
+  estNote: { marginTop: 14, paddingTop: 13, borderTop: `1px solid ${C.border}`, fontSize: 13, color: C.muted, lineHeight: 1.7 },
 
   // بوابة دخول الأدمن
-  loginCard: { background: "linear-gradient(135deg,#1c1917,#231f1c)", border: "1px solid #d4a43733", borderRadius: 16, padding: "36px 26px", textAlign: "center", maxWidth: 380, margin: "30px auto" },
-  loginIcon: { width: 62, height: 62, borderRadius: "50%", background: "#1c1917", border: "1px solid #d4a43755", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" },
-  loginTitle: { fontFamily: "'Cairo', sans-serif", fontSize: 20, fontWeight: 800, margin: "0 0 8px" },
-  loginSub: { fontSize: 13, color: "#a8a29e", margin: "0 0 22px", lineHeight: 1.6 },
-  loginError: { fontSize: 12.5, color: "#f87171", marginBottom: 4 },
-  loginHint: { fontSize: 11.5, color: "#57534e", marginTop: 14 },
-  logoutBtn: { fontSize: 12.5, fontWeight: 600, background: "#1c1917", border: "1px solid #292524", color: "#a8a29e", borderRadius: 8, padding: "7px 14px" },
+  loginCard: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: "40px 28px", textAlign: "center", maxWidth: 400, margin: "30px auto", boxShadow: SHADOW_LG },
+  loginIcon: { width: 66, height: 66, borderRadius: 20, background: C.goldSoft, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" },
+  loginTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 22, fontWeight: 700, margin: "0 0 8px", color: C.ink },
+  loginSub: { fontSize: 14, color: C.muted, margin: "0 0 22px", lineHeight: 1.7 },
+  loginError: { fontSize: 13, color: C.danger, marginBottom: 4 },
+  loginHint: { fontSize: 12, color: C.subtle, marginTop: 14 },
+  logoutBtn: { fontSize: 13, fontWeight: 600, background: C.surface, border: `1px solid ${C.border}`, color: C.muted, borderRadius: 10, padding: "8px 16px" },
 
   // Calc
-  statGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12 },
-  stat: { background: "#1c1917", border: "1px solid #292524", borderRadius: 13, padding: 16 },
-  statAccent: { border: "1px solid #d4a43755", background: "linear-gradient(135deg,#1c1917,#231f1c)" },
-  statLabel: { fontSize: 12.5, color: "#a8a29e", marginBottom: 8 },
-  statValue: { fontSize: 21, fontWeight: 800 },
+  statGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 12 },
+  stat: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18, boxShadow: SHADOW },
+  statAccent: { border: `1px solid ${C.goldLight}`, background: `linear-gradient(135deg, #fffaf0, ${C.goldSoft})` },
+  statLabel: { fontSize: 13, color: C.muted, marginBottom: 8 },
+  statValue: { fontSize: 22, fontWeight: 800, color: C.ink, fontFamily: "'Readex Pro', sans-serif" },
 
   // Vision
-  uploadBox: { width: "100%", padding: "32px", background: "#0c0a09", border: "2px dashed #44403c", borderRadius: 14, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, color: "#d6d3d1", fontSize: 14.5, fontWeight: 600 },
+  uploadBox: { width: "100%", padding: "40px 32px", background: C.surface2, border: `2px dashed ${C.borderStrong}`, borderRadius: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, color: C.ink, fontSize: 15.5, fontWeight: 600 },
   imgPreviewWrap: { position: "relative", marginBottom: 14 },
-  imgPreview: { width: "100%", borderRadius: 12, maxHeight: 260, objectFit: "cover" },
-  removeImg: { position: "absolute", top: 10, left: 10, width: 32, height: 32, borderRadius: "50%", background: "rgba(12,10,9,.8)", border: "1px solid #44403c", color: "#f5f5f4", display: "flex", alignItems: "center", justifyContent: "center" },
-  analysisText: { fontSize: 14.5, lineHeight: 1.8, color: "#e7e5e4", whiteSpace: "pre-wrap" },
+  imgPreview: { width: "100%", borderRadius: 14, maxHeight: 300, objectFit: "cover" },
+  removeImg: { position: "absolute", top: 10, left: 10, width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,.95)", border: `1px solid ${C.border}`, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" },
+  analysisText: { fontSize: 15, lineHeight: 1.9, color: C.text, whiteSpace: "pre-wrap" },
 
   // تبويبات / شارات
-  tabBadge: { background: "#dc2626", color: "#fff", fontSize: 11, fontWeight: 700, borderRadius: 10, padding: "1px 7px", marginRight: 2 },
+  tabBadge: { background: C.danger, color: "#fff", fontSize: 11, fontWeight: 700, borderRadius: 10, padding: "1px 7px", marginRight: 2 },
 
   // قوائم منسدلة متتالية
-  selectRow: { display: "flex", gap: 10, flexWrap: "wrap" },
-  selectCol: { flex: 1, minWidth: 130, display: "flex", flexDirection: "column", gap: 7 },
+  selectRow: { display: "flex", gap: 12, flexWrap: "wrap" },
+  selectCol: { flex: 1, minWidth: 140, display: "flex", flexDirection: "column", gap: 7 },
 
   // بطاقة عقار: مميّز + منطقة
-  cardFeatured: { border: "1px solid #d4a43788", boxShadow: "0 0 0 1px #d4a43733" },
-  featBadge: { position: "absolute", top: 8, left: 8, display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 700, background: "linear-gradient(135deg,#e9c46a,#d4a437)", color: "#0c0a09", borderRadius: 6, padding: "3px 7px" },
-  cardRegion: { fontSize: 11, color: "#78716c", marginBottom: 6 },
+  cardFeatured: { border: `1px solid ${C.goldLight}`, boxShadow: `0 0 0 3px ${C.goldSoft}, ${SHADOW}` },
+  featBadge: { position: "absolute", top: 12, left: 12, display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, background: `linear-gradient(135deg, ${C.goldLight}, ${C.gold})`, color: "#fff", borderRadius: 30, padding: "5px 11px" },
+  cardRegion: { fontSize: 12.5, color: C.subtle, marginBottom: 12, paddingRight: 19 },
 
   // نموذج الإضافة
-  formHint: { fontSize: 12.5, color: "#a8a29e", margin: "-10px 0 16px", lineHeight: 1.6 },
-  sectionLabel: { fontSize: 13, fontWeight: 700, color: "#d4a437", margin: "18px 0 10px", paddingBottom: 6, borderBottom: "1px solid #292524" },
-  textarea: { width: "100%", background: "#0c0a09", border: "1px solid #292524", borderRadius: 10, padding: "11px 13px", color: "#f5f5f4", fontSize: 14, outline: "none", resize: "vertical", lineHeight: 1.7 },
-  genBtn: { display: "flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, background: "#1c1917", border: "1px solid #d4a43755", color: "#d4a437", borderRadius: 8, padding: "6px 10px" },
+  formHint: { fontSize: 13.5, color: C.muted, margin: "-12px 0 18px", lineHeight: 1.7 },
+  sectionLabel: { fontSize: 14, fontWeight: 700, color: C.primary, margin: "24px 0 12px", paddingBottom: 8, borderBottom: `1px solid ${C.border}` },
+  textarea: { width: "100%", background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", color: C.ink, fontSize: 14.5, outline: "none", resize: "vertical", lineHeight: 1.8 },
+  genBtn: { display: "flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 700, background: C.goldSoft, border: `1px solid ${C.goldLight}`, color: C.gold, borderRadius: 10, padding: "6px 12px" },
 
   // إقرار العمولة
-  pledgeBox: { marginTop: 18, background: "linear-gradient(135deg,#1c1917,#231f1c)", border: "1px solid #d4a43744", borderRadius: 14, padding: 16 },
-  pledgeHead: { display: "flex", alignItems: "center", gap: 8, fontSize: 14.5, fontWeight: 800, marginBottom: 10 },
-  pledgeBody: { fontSize: 13, color: "#d6d3d1", lineHeight: 1.9 },
-  pledgeCalc: { display: "flex", justifyContent: "space-between", alignItems: "center", background: "#0c0a09", border: "1px solid #292524", borderRadius: 10, padding: "11px 13px", margin: "13px 0" },
-  pledgeCalcLabel: { fontSize: 12.5, color: "#a8a29e" },
-  pledgeCalcVal: { fontSize: 18, fontWeight: 800, color: "#d4a437" },
-  pledgeCalcMuted: { fontSize: 12, color: "#78716c", textAlign: "center", padding: "11px 0", margin: "13px 0", background: "#0c0a09", borderRadius: 10, border: "1px dashed #44403c" },
-  agreeRow: { display: "flex", alignItems: "flex-start", gap: 10, fontSize: 13, color: "#e7e5e4", lineHeight: 1.6, cursor: "pointer" },
-  checkbox: { width: 22, height: 22, flexShrink: 0, borderRadius: 6, border: "1.5px solid #57534e", background: "#0c0a09", display: "flex", alignItems: "center", justifyContent: "center", marginTop: 1 },
-  checkboxOn: { background: "linear-gradient(135deg,#e9c46a,#d4a437)", border: "1.5px solid #d4a437" },
+  pledgeBox: { marginTop: 22, background: "#fffaf0", border: `1px solid ${C.goldLight}`, borderRadius: 16, padding: 18 },
+  pledgeHead: { display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 700, marginBottom: 10, color: C.ink },
+  pledgeBody: { fontSize: 13.5, color: C.text, lineHeight: 1.95 },
+  pledgeCalc: { display: "flex", justifyContent: "space-between", alignItems: "center", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", margin: "14px 0" },
+  pledgeCalcLabel: { fontSize: 13, color: C.muted },
+  pledgeCalcVal: { fontSize: 19, fontWeight: 800, color: C.gold },
+  pledgeCalcMuted: { fontSize: 12.5, color: C.subtle, textAlign: "center", padding: "12px 0", margin: "14px 0", background: C.surface, borderRadius: 12, border: `1px dashed ${C.borderStrong}` },
+  agreeRow: { display: "flex", alignItems: "flex-start", gap: 10, fontSize: 13.5, color: C.text, lineHeight: 1.7, cursor: "pointer" },
+  checkbox: { width: 22, height: 22, flexShrink: 0, borderRadius: 7, border: `1.5px solid ${C.borderStrong}`, background: C.surface, display: "flex", alignItems: "center", justifyContent: "center", marginTop: 2, padding: 0 },
+  checkboxOn: { background: C.primary, border: `1.5px solid ${C.primary}` },
 
   // وسائل الدفع
-  payGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(120px,1fr))", gap: 9 },
-  payOption: { display: "flex", alignItems: "center", gap: 8, background: "#0c0a09", border: "1px solid #292524", borderRadius: 10, padding: "11px 12px", color: "#d6d3d1", fontSize: 13, fontWeight: 600 },
-  payOptionOn: { border: "1px solid #d4a437", background: "linear-gradient(135deg,#1c1917,#231f1c)", color: "#f5f5f4" },
+  payGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(130px,1fr))", gap: 10 },
+  payOption: { display: "flex", alignItems: "center", gap: 8, background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 13px", color: C.text, fontSize: 13.5, fontWeight: 600 },
+  payOptionOn: { border: `1.5px solid ${C.primary}`, background: C.primarySoft, color: C.primary },
   payIcon: { fontSize: 17 },
 
   // الحسابات البنكية
   banksWrap: { marginTop: 14, display: "flex", flexDirection: "column", gap: 10 },
-  banksTitle: { fontSize: 13, fontWeight: 700, color: "#d4a437", lineHeight: 1.6 },
-  bankCard: { background: "#0c0a09", border: "1px solid #292524", borderRadius: 12, padding: 14 },
-  bankName: { fontSize: 14, fontWeight: 700, marginBottom: 4 },
-  bankHolder: { fontSize: 12, color: "#a8a29e", marginBottom: 10 },
-  bankIbanRow: { display: "flex", alignItems: "center", gap: 8, background: "#1c1917", border: "1px solid #292524", borderRadius: 9, padding: "9px 11px" },
-  bankIban: { flex: 1, fontSize: 13.5, fontWeight: 600, letterSpacing: ".5px", fontFamily: "monospace", color: "#f5f5f4", overflowWrap: "anywhere" },
-  copyBtn: { flexShrink: 0, display: "flex", alignItems: "center", gap: 4, fontSize: 12.5, fontWeight: 700, background: "#292524", border: "1px solid #44403c", color: "#d6d3d1", borderRadius: 7, padding: "6px 12px" },
-  copyBtnOn: { background: "linear-gradient(135deg,#4ade80,#16a34a)", color: "#0c0a09", border: "1px solid #16a34a" },
-  banksNote: { fontSize: 12, color: "#78716c", lineHeight: 1.7, marginTop: 2 },
-  validHint: { fontSize: 12.5, color: "#f87171", textAlign: "center", marginTop: 10 },
+  banksTitle: { fontSize: 13.5, fontWeight: 700, color: C.primary, lineHeight: 1.6 },
+  bankCard: { background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 14, padding: 15 },
+  bankName: { fontSize: 14.5, fontWeight: 700, marginBottom: 4, color: C.ink },
+  bankHolder: { fontSize: 12.5, color: C.muted, marginBottom: 10 },
+  bankIbanRow: { display: "flex", alignItems: "center", gap: 8, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: "9px 11px" },
+  bankIban: { flex: 1, fontSize: 13.5, fontWeight: 600, letterSpacing: ".5px", fontFamily: "monospace", color: C.ink, overflowWrap: "anywhere" },
+  copyBtn: { flexShrink: 0, display: "flex", alignItems: "center", gap: 4, fontSize: 12.5, fontWeight: 700, background: C.primarySoft, border: "none", color: C.primary, borderRadius: 8, padding: "6px 12px" },
+  copyBtnOn: { background: C.success, color: "#fff" },
+  banksNote: { fontSize: 12.5, color: C.muted, lineHeight: 1.7, marginTop: 2 },
+  validHint: { fontSize: 13, color: C.danger, textAlign: "center", marginTop: 10 },
 
   // عمولة في الأدمن
-  adminRowCommission: { fontSize: 12, color: "#d4a437", marginBottom: 5, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  adminAgreedTag: { fontSize: 11, color: "#4ade80", background: "rgba(22,163,74,.12)", borderRadius: 5, padding: "2px 7px" },
+  adminRowCommission: { fontSize: 12.5, color: C.gold, marginBottom: 5, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontWeight: 600 },
+  adminAgreedTag: { fontSize: 11.5, color: C.success, background: C.successSoft, borderRadius: 6, padding: "2px 8px" },
 
   // شاشة النجاح
-  successCard: { background: "linear-gradient(135deg,#1c1917,#231f1c)", border: "1px solid #d4a43733", borderRadius: 16, padding: "36px 24px", textAlign: "center", maxWidth: 440, margin: "20px auto" },
-  successIcon: { width: 60, height: 60, borderRadius: "50%", background: "linear-gradient(135deg,#4ade80,#16a34a)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" },
-  successTitle: { fontFamily: "'Cairo', sans-serif", fontSize: 21, fontWeight: 800, margin: "0 0 10px" },
-  successText: { fontSize: 14, color: "#a8a29e", lineHeight: 1.7, margin: "0 0 22px" },
+  successCard: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: "40px 26px", textAlign: "center", maxWidth: 460, margin: "20px auto", boxShadow: SHADOW_LG },
+  successIcon: { width: 66, height: 66, borderRadius: "50%", background: C.success, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" },
+  successTitle: { fontFamily: "'Readex Pro', sans-serif", fontSize: 23, fontWeight: 700, margin: "0 0 10px", color: C.ink },
+  successText: { fontSize: 14.5, color: C.muted, lineHeight: 1.8, margin: "0 0 22px" },
 
   // لوحة الأدمن
-  adminHead: { display: "flex", alignItems: "center", gap: 10, marginBottom: 16 },
+  adminHead: { display: "flex", alignItems: "center", gap: 10, marginBottom: 18 },
   adminStats: { display: "flex", gap: 10, marginBottom: 20 },
-  adminStat: { flex: 1, background: "#1c1917", border: "1px solid #292524", borderRadius: 12, padding: "14px 10px", textAlign: "center" },
-  adminStatOn: { border: "1px solid #d4a437", background: "linear-gradient(135deg,#1c1917,#231f1c)" },
-  adminStatNum: { fontSize: 24, fontWeight: 800, marginBottom: 4 },
-  adminStatLabel: { fontSize: 12, color: "#a8a29e", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 },
-  adminList: { display: "flex", flexDirection: "column", gap: 11 },
-  adminRow: { display: "flex", gap: 12, background: "#1c1917", border: "1px solid #292524", borderRadius: 13, padding: 13 },
-  adminRowImg: { width: 48, height: 48, borderRadius: 9, background: "#231f1c", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, flexShrink: 0 },
+  adminStat: { flex: 1, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "15px 10px", textAlign: "center", color: C.ink, boxShadow: SHADOW },
+  adminStatOn: { border: `1.5px solid ${C.primary}`, background: C.primarySoft },
+  adminStatNum: { fontSize: 26, fontWeight: 800, marginBottom: 4, fontFamily: "'Readex Pro', sans-serif" },
+  adminStatLabel: { fontSize: 12.5, color: C.muted, display: "flex", alignItems: "center", justifyContent: "center", gap: 4 },
+  adminList: { display: "flex", flexDirection: "column", gap: 12 },
+  adminRow: { display: "flex", gap: 13, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 14, boxShadow: SHADOW },
+  adminRowImg: { width: 64, height: 64, borderRadius: 12, objectFit: "cover", flexShrink: 0, background: C.border },
   adminRowBody: { flex: 1, minWidth: 0 },
   adminRowTop: { display: "flex", alignItems: "center", gap: 6, marginBottom: 4 },
-  adminRowTitle: { fontSize: 14.5, fontWeight: 700 },
-  adminRowMeta: { fontSize: 12.5, color: "#a8a29e", marginBottom: 5, lineHeight: 1.5 },
-  adminRowDesc: { fontSize: 12.5, color: "#d6d3d1", lineHeight: 1.6, marginBottom: 4 },
-  adminRowFeat: { fontSize: 11.5, color: "#78716c" },
+  adminRowTitle: { fontSize: 15, fontWeight: 700, color: C.ink },
+  adminRowMeta: { fontSize: 13, color: C.muted, marginBottom: 5, lineHeight: 1.6 },
+  adminRowDesc: { fontSize: 13, color: C.text, lineHeight: 1.7, marginBottom: 4 },
+  adminRowFeat: { fontSize: 12, color: C.subtle },
   adminActions: { display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 },
-  actBtn: { width: 34, height: 34, borderRadius: 8, border: "1px solid #292524", background: "#0c0a09", color: "#d6d3d1", display: "flex", alignItems: "center", justifyContent: "center" },
-  actApprove: { borderColor: "#16a34a55", color: "#4ade80" },
-  actReject: { borderColor: "#dc262655", color: "#f87171" },
-  actStar: { borderColor: "#44403c", color: "#a8a29e" },
-  actStarOn: { background: "linear-gradient(135deg,#e9c46a,#d4a437)", color: "#0c0a09", borderColor: "#d4a437" },
-  actDelete: { borderColor: "#44403c", color: "#78716c" },
+  actBtn: { width: 36, height: 36, borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, display: "flex", alignItems: "center", justifyContent: "center" },
+  actApprove: { borderColor: "#86efac", color: C.success, background: C.successSoft },
+  actReject: { borderColor: "#fca5a5", color: C.danger, background: C.dangerSoft },
+  actStar: { color: C.subtle },
+  actStarOn: { background: `linear-gradient(135deg, ${C.goldLight}, ${C.gold})`, color: "#fff", borderColor: C.gold },
+  actDelete: { color: C.subtle },
 };
